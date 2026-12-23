@@ -1,0 +1,18 @@
+[
+  {
+    "file": "privacy-final-1.log",
+    "tests": 62,
+    "passed": 62,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 136344.8638
+  },
+  {
+    "file": "privacy-final-2.log",
+    "tests": 62,
+    "passed": 62,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 136516.4016
+  }
+]

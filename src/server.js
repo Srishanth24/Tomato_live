@@ -1,0 +1,30 @@
+import { trackingService } from './services/trackingService.js';
+import { createApp } from './app.js';
+import { env } from './config/env.js';
+import { prisma } from './config/prisma.js';
+import { closeRedis } from './config/redis.js';
+import { closeDispatchQueue } from './queues/dispatchQueue.js';
+const app = createApp();
+const server = app.listen(env.PORT, () => console.info(JSON.stringify({ level: 'info', component: 'api', message: 'listening', port: env.PORT, nodeEnv: env.NODE_ENV })));
+const workerRuntime = env.DISPATCH_WORKER_ENABLED ? (await import('./workers/dispatchWorker.js')).startDispatchWorker() : null;
+let shuttingDown = false;
+async function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.info(JSON.stringify({ level: 'info', component: 'api', message: 'shutting down', signal }));
+  const deadline = setTimeout(() => { server.closeAllConnections?.(); process.exit(1); }, 15000);
+  deadline.unref();
+  await trackingService.closeAll();
+  const forceClose = setTimeout(() => server.closeAllConnections?.(), 5000);
+  forceClose.unref();
+  await new Promise(resolve => server.close(resolve));
+  clearTimeout(forceClose);
+  if (workerRuntime) await workerRuntime.close();
+  else await closeDispatchQueue();
+  await closeRedis();
+  await prisma.$disconnect();
+  clearTimeout(deadline);
+  process.exit(0);
+}
+process.on('SIGINT', () => shutdown('SIGINT').catch(() => process.exit(1)));
+process.on('SIGTERM', () => shutdown('SIGTERM').catch(() => process.exit(1)));

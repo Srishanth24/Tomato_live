@@ -1,0 +1,103 @@
+{
+  "tests": [
+    {
+      "file": "privacy-final-1.log",
+      "tests": 62,
+      "passed": 62,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 136344.8638
+    },
+    {
+      "file": "privacy-final-2.log",
+      "tests": 62,
+      "passed": 62,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 136516.4016
+    }
+  ],
+  "operations": [
+    {
+      "test": "fresh-production-startup",
+      "passed": true
+    },
+    {
+      "test": "swagger-and-proxy-json-413",
+      "passed": true
+    },
+    {
+      "test": "redis-outage-readiness-503",
+      "passed": true
+    },
+    {
+      "test": "paused-redis-rejects-obsolete-location-write",
+      "passed": true
+    },
+    {
+      "test": "lost-redis-state-and-worker-restart-assignment",
+      "passed": true
+    },
+    {
+      "test": "nginx-live-sse",
+      "passed": true
+    },
+    {
+      "test": "postgres-outage-and-reconnect",
+      "passed": true
+    },
+    {
+      "test": "container-restart-persistence",
+      "passed": true
+    },
+    {
+      "test": "api-shutdown-closes-active-sse",
+      "passed": true
+    },
+    {
+      "test": "pg-dump-restore-separate-database",
+      "passed": true,
+      "orders": 1
+    },
+    {
+      "test": "runtime-cli-advisory-packages-absent",
+      "passed": true
+    }
+  ],
+  "resources": {
+    "evaluator": {
+      "samples": 31,
+      "errors": 0,
+      "maxApiRssBytes": 236367872,
+      "maxSseConnections": 0,
+      "maxDatabaseConnections": 18
+    },
+    "contention": {
+      "samples": 14,
+      "errors": 0,
+      "maxApiRssBytes": 286601216,
+      "maxSseConnections": 0,
+      "maxDatabaseConnections": 30
+    },
+    "sustained": {
+      "samples": 186,
+      "errors": 0,
+      "maxApiRssBytes": 234315776,
+      "maxSseConnections": 10,
+      "maxDatabaseConnections": 16
+    }
+  },
+  "externalProvider": {
+    "verified": false,
+    "status": 429,
+    "errorCode": "credit_balance_exhausted"
+  },
+  "dependencies": {
+    "compatiblePrismaVersion": "6.19.3",
+    "highPackageEntries": 4,
+    "runtimeKnownCliPackagesAbsent": true,
+    "osImageScanPerformed": false
+  },
+  "verdict": "Assessment Ready locally",
+  "liveDeploymentVerified": false
+}

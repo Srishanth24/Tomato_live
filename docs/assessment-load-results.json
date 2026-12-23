@@ -1,0 +1,37 @@
+{
+  "scenario": {
+    "riders": 100,
+    "targetOrders": 300,
+    "creationWindowMs": 120000,
+    "riderCapacity": 2,
+    "locationPingIntervalMs": 5000,
+    "pickupDelayMs": 8000,
+    "deliveryDelayMs": 20000
+  },
+  "ordersCreated": 300,
+  "paymentsProcessed": 300,
+  "ordersReachedReady": 300,
+  "ordersAssigned": 300,
+  "ordersDelivered": 300,
+  "unassignedOrders": 0,
+  "unassignedReasons": {},
+  "duplicateAssignments": 0,
+  "riderCapacityViolations": 0,
+  "expirationProbe": {
+    "offered": true,
+    "lateAcceptanceStatus": 409,
+    "verified": true
+  },
+  "offerConflicts": 0,
+  "requestCount": 18707,
+  "requestFailures": 0,
+  "failures": [],
+  "transactionRetries": 338,
+  "dispatchLatencyMs": {
+    "samples": 300,
+    "p50": 656,
+    "p95": 1106,
+    "p99": 1163
+  },
+  "failedBullMQJobs": 0
+}

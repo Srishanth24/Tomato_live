@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+node_modules
+coverage
+*.log
+logs
+tests
+docs
+*.pem
+*.key
+*.dump
+*.backup

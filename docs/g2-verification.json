@@ -1,0 +1,22 @@
+{
+  "totalOrdersCreated": 200,
+  "paymentsProcessed": 200,
+  "totalOrdersDispatched": 200,
+  "ordersReachedReady": 200,
+  "totalSuccessfullyAssigned": 200,
+  "unassignedOrders": 0,
+  "unassignedReasons": {},
+  "duplicateAssignmentCount": 0,
+  "offerConflicts": 0,
+  "riderCapacityViolations": 0,
+  "transactionRetries": 1136,
+  "requestsWithTransactionRetries": 377,
+  "latencySampleCount": 200,
+  "averageDispatchLatencyMs": 2271.245,
+  "p50DispatchLatencyMs": 2265,
+  "p95DispatchLatencyMs": 2986,
+  "p99DispatchLatencyMs": 3178,
+  "failedJobs": 0,
+  "requestFailures": 0,
+  "failures": []
+}
