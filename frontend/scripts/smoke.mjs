@@ -1,0 +1,196 @@
+import { spawn } from 'node:child_process';
+import { randomBytes, createHash, createHmac } from 'node:crypto';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { resolve } from 'node:path';
+import { chromium } from 'playwright-core';
+
+const root = resolve(import.meta.dirname,'../..');
+const frontend = resolve(root,'frontend');
+const project = 'tomato-ui-' + randomBytes(5).toString('hex');
+const password = randomBytes(24).toString('hex');
+const octet = 81 + randomBytes(1)[0] % 110;
+async function freePort() {
+  const socket = createServer();
+  await new Promise((done,fail) => socket.once('error',fail).listen(0,'127.0.0.1',done));
+  const port = socket.address().port;
+  await new Promise(done=>socket.close(done)); return port;
+}
+const apiPort = await freePort(), uiPort = await freePort();
+const origin = 'http://127.0.0.1:' + apiPort, ui = 'http://127.0.0.1:' + uiPort;
+const env = { ...process.env, HTTP_PORT:String(apiPort), POSTGRES_USER:'tomato', POSTGRES_DB:'tomato_live', POSTGRES_PASSWORD:password,
+  DATABASE_URL:'postgresql://tomato:'+password+'@postgres:5432/tomato_live', REDIS_PASSWORD:password, REDIS_URL:'redis://:'+password+'@redis:6379',
+  JWT_SECRET:randomBytes(48).toString('hex'), PAYMENT_WEBHOOK_SECRET:randomBytes(32).toString('hex'), ENABLE_EVAL_ACTORS:'true',
+  PROXY_IP:'172.30.'+octet+'.10', TRUST_PROXY:'172.30.'+octet+'.10', APP_SUBNET:'172.30.'+octet+'.0/24',
+  OPENAI_API_KEY:'', DEMO_API_ORIGIN:origin, VITE_DEV_API_ORIGIN:origin, VITE_API_BASE_URL:'/api', VITE_ENABLE_DEMO:'true', NODE_ENV:'development' };
+const compose = ['compose','--env-file','.env.production.example','-f','compose.production.yml','-p',project];
+function command(program,args,cwd=root) {
+  const child = spawn(program,args,{cwd,env,stdio:'inherit'});
+  const done = new Promise((resolvePromise,reject) => {
+    child.once('error',reject); child.once('exit',code=>code === 0 ? resolvePromise() : reject(new Error(program+' exit '+code)));
+  });
+  return { child,done };
+}
+const docker = (...args) => command('docker',[...compose,...args]).done;
+async function waitFor(url) {
+  for (let i=0;i<60;i++) {
+    try { if ((await fetch(url,{signal:AbortSignal.timeout(1000)})).ok) return; } catch {}
+    await new Promise(done=>setTimeout(done,500));
+  }
+  throw new Error('Service did not become ready: '+url);
+}
+const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+let browser, vite;
+try {
+  await docker('up','-d','--build','--wait','--wait-timeout','180');
+  vite = command(process.execPath,[resolve(frontend,'node_modules/vite/bin/vite.js'),'--host','127.0.0.1','--port',String(uiPort),'--strictPort'],frontend);
+  void vite.done.catch(()=>{});
+  await waitFor(ui);
+  browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_BROWSER || (existsSync(edge) ? edge : undefined), headless: true });
+  const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
+  const faults = [];
+  page.on('pageerror',error=>faults.push(error.message));
+  await page.goto(ui);
+  await page.getByRole('button',{name:'Create an account',exact:true}).click();
+  await page.getByLabel('Full name').fill('Smoke Customer');
+  const email='smoke-'+project+'@example.test';
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password',{exact:true}).fill('Local-smoke-pass-123');
+  await page.getByRole('button',{name:'Create account',exact:true}).click();
+  await page.getByText('Account created. Sign in to continue.').waitFor();
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password',{exact:true}).fill('Local-smoke-pass-123');
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await page.getByRole('heading',{name:'Orders',exact:true}).waitFor();
+  await page.getByText('No orders yet').waitFor();
+  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('button',{name:'Open Demo Lab'}).click();
+  await page.getByRole('button',{name:'Provision actors'}).click();
+  await page.getByLabel('Order total').waitFor();
+  await page.reload();
+  await page.getByLabel('Order total').waitFor();
+  const actors = await page.evaluate(() => JSON.parse(sessionStorage.getItem('tomato.demo.actors')));
+  const customer = actors.customers[0], rider = actors.riders[0], restaurant = actors.restaurants[0];
+  async function request(path, { token, body, method = body ? 'POST' : 'GET', headers = {} } = {}) {
+    const response = await fetch(origin + '/api' + path, {
+      method,
+      headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(10000)
+    });
+    return { status: response.status, body: await response.json() };
+  }
+  assert.equal((await request('/eval/actors', { body: { customers: 1, restaurants: 1, riders: 1, near: { lat: 17.385, lng: 78.4867 }, rider_capacity: 2 } })).status, 429);
+  await page.getByLabel('Order total').fill('250.001');
+  await page.getByRole('button',{name:'Place order'}).click();
+  await page.getByRole('alert').getByText(/up to two decimal places/).waitFor();
+  await page.getByLabel('Order total').fill('250');
+  await page.getByRole('button',{name:'Place order'}).click();
+  await page.getByText('Record payment locally').waitFor();
+  const commandText = await page.locator('.command code').innerText();
+  const order = commandText.split(' ')[2];
+  assert.equal((await request('/orders/' + order,{ token: rider.token })).status,403);
+  assert.equal((await fetch(origin + '/api/orders/' + order + '/track')).status,401);
+  await page.getByRole('button',{name:'Restaurant',exact:true}).click();
+  await page.getByRole('button',{name:'Accept order'}).click();
+  await page.getByRole('alert').filter({hasText:/payment/i}).waitFor();
+  const payment = { id: 'qa-payment-' + randomBytes(6).toString('hex'), type: 'payment.succeeded', data: { order_id: order, amount: 249 } };
+  const timestamp = Math.floor(Date.now() / 1000);
+  const sign = event => createHmac('sha256',env.PAYMENT_WEBHOOK_SECRET).update(timestamp + '.' + JSON.stringify(event)).digest('hex');
+  const webhook = (event, signature) => request('/payments/webhook', { body: event, headers: { 'X-Signature': 't=' + timestamp + ',v1=' + signature } });
+  assert.equal((await webhook(payment,'0'.repeat(64))).status,401);
+  assert.equal((await webhook(payment,sign(payment))).body.error.code,'PAYMENT_AMOUNT_MISMATCH');
+  await command(process.execPath,['scripts/demo-payment.js',order,'250']).done;
+  // Wait for the same exact signed event to replay, rather than a second payment being inserted.
+  const duplicate = { ...payment, id: 'evt-demo-' + createHash('sha256').update(order + ':250.00').digest('hex'), data: { order_id: order, amount: 250 } };
+  assert.equal((await webhook(duplicate,sign(duplicate))).body.data.duplicate,true);
+  await page.getByRole('button',{name:'Accept order'}).click();
+  await page.getByRole('button',{name:'Mark ready'}).click();
+  await page.getByRole('button',{name:'Rider',exact:true}).click();
+  await page.getByRole('button',{name:'Start manual pings'}).click();
+  await page.getByText('Last location sent at', {exact:false}).waitFor();
+  await page.getByRole('button',{name:'Accept',exact:true}).click({timeout:35000});
+  await page.getByText('Assignment confirmed by the API.').waitFor();
+  await page.getByText('Rider position',{exact:false}).waitFor();
+  await page.getByRole('button',{name:'Restaurant',exact:true}).click();
+  await page.getByRole('button',{name:'Confirm pickup'}).click();
+  await page.getByRole('button',{name:'Confirm delivery'}).click();
+  await page.getByText('Live coordinates are hidden after the order closes.').waitFor();
+  await page.getByRole('button',{name:'Has my payment succeeded?'}).click();
+  await page.getByText(/Payment status: SUCCEEDED/).waitFor();
+  assert.equal((await request('/orders/' + order + '/status',{ token: restaurant.token, body: { status:'CANCELLED' } })).status,409);
+  console.log('PASS delivery, session reload, provision cooldown, invalid input, role access, unpaid order, bad signature, wrong amount, payment replay, SSE and support');
+
+  async function newOrder(total) {
+    await page.getByRole('button',{name:'Customer',exact:true}).click();
+    const previous = await page.locator('.command code').innerText();
+    await page.getByLabel('Order total').fill(String(total));
+    await page.getByRole('button',{name:'Place order'}).click();
+    await page.waitForFunction(old => document.querySelector('.command code')?.textContent !== old,previous);
+    return (await page.locator('.command code').innerText()).split(' ')[2];
+  }
+  async function verifyStatus(id,status) {
+    const response = await request('/orders/' + id,{ token: customer.token });
+    assert.equal(response.status,200);
+    assert.equal(response.body.data.status,status);
+  }
+  async function ready(total) {
+    const id = await newOrder(total);
+    await command(process.execPath,['scripts/demo-payment.js',id,String(total)]).done;
+    await page.getByRole('button',{name:'Restaurant',exact:true}).click();
+    await page.getByRole('button',{name:'Accept order'}).click();
+    await page.getByRole('button',{name:'Mark ready'}).click();
+    await page.locator('.confirmed').getByText('Ready',{exact:true}).waitFor();
+    await verifyStatus(id,'READY');
+    await page.getByRole('button',{name:'Rider',exact:true}).click();
+    return id;
+  }
+  const cancelled = await newOrder(112);
+  await page.getByRole('button',{name:'Cancel order',exact:true}).click();
+  await page.getByRole('button',{name:'Confirm cancellation'}).click();
+  await page.getByText('Live coordinates are hidden after the order closes.').waitFor();
+  await verifyStatus(cancelled,'CANCELLED');
+  console.log('PASS customer cancellation before payment');
+
+  const rejected = await ready(174);
+  await page.getByRole('button',{name:'Reject',exact:true}).click({timeout:35000});
+  await page.getByText('Offer rejected.').waitFor();
+  const afterRejection = await request('/orders/' + rejected,{ token: customer.token });
+  assert.equal(afterRejection.body.data.rider,null);
+  await page.getByRole('button',{name:'Restaurant',exact:true}).click();
+  await page.getByRole('button',{name:'Cancel order',exact:true}).click();
+  await page.getByRole('button',{name:'Confirm cancellation'}).click();
+  await page.getByText('Live coordinates are hidden after the order closes.').waitFor();
+  await verifyStatus(rejected,'CANCELLED');
+  console.log('PASS rider rejection and restaurant cancellation');
+
+  const expiring = await ready(198);
+  await page.getByRole('button',{name:'Accept',exact:true}).waitFor({timeout:35000});
+  const offersPath = '/riders/' + rider.id + '/offers';
+  const offer = (await request(offersPath,{ token: rider.token })).body.offers.find(row => row.order_id === expiring);
+  assert.ok(offer);
+  // Wait for the visible offer to disappear after the real worker's expiry.
+  await page.getByRole('button',{name:'Accept',exact:true}).waitFor({state:'hidden',timeout:40000});
+  const late = await request(offersPath + '/' + offer.offer_id + '/accept',{ token: rider.token, method:'POST' });
+  assert.equal(late.status,409);
+  assert.match(late.body.error.code,/OFFER_(EXPIRED|UNAVAILABLE)/);
+  const afterExpiry = await request('/orders/' + expiring,{ token: customer.token });
+  assert.equal(afterExpiry.body.data.rider,null);
+  await page.getByRole('button',{name:'Go offline'}).click();
+  await page.getByText('Offline',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Go online'}).click();
+  await page.getByText('Online',{exact:true}).waitFor();
+  console.log('PASS real offer expiry, late acceptance conflict and rider availability controls');
+
+  await page.setViewportSize({width:390,height:844});
+  await page.getByRole('button',{name:'Open navigation'}).click();
+  await page.getByRole('navigation',{name:'Workspace'}).waitFor();
+  const overflows=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
+  if(overflows || faults.length) throw new Error('Browser issues: '+JSON.stringify({overflows,faults}));
+  console.log('Browser smoke passed: registration, login, logout, demo actors, order, unpaid conflict, signed payment, READY, rider pings and offer acceptance, SSE, delivery, support and mobile navigation.');
+} finally {
+  await browser?.close();
+  vite?.child.kill();
+  await docker('down','--volumes','--remove-orphans','--rmi','local');
+}

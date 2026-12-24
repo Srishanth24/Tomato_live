@@ -1,4 +1,10 @@
-# Initial audit test report
+# Test report
+
+## Assignment submission verification
+
+A clean temporary copy built from the Git submission candidates, with no local environment files or installed dependencies, passed fresh backend and frontend `npm ci`, the frontend production build and the documented isolated browser walkthrough. The browser checked the three demo roles, signed payment and replay, delivery, cancellation, offer rejection and expiry, SSE, support fallback and mobile navigation.
+
+The latest full regression runs passed 62 backend tests and 10 frontend tests. Both lockfiles and the environment templates are included. Raw local test logs were removed after verification. The summary JSON and load evidence remain in this directory.
 
 ## Approved remediation evidence
 
@@ -62,7 +68,7 @@ Existing test names and exact reproducing commands are indexed in REQUIREMENT_TR
 
 These are diagnostic probes, not four additional passing regression tests.
 
-The fresh candidate scan covered 76 project files and found zero matches for the tested private-key, common provider-key and GitHub-token patterns. This limited pattern scan cannot prove absence of every secret format. Git confirms .env, .env.production and dependency directories are ignored. The parent repository has no commits, so there is no committed history to inspect and the project is currently untracked.
+The initial candidate scan covered 76 project files and found zero matches for the tested private-key, common provider-key and GitHub-token patterns. The project had no committed history at that point. The later submission scan covered the working tree candidates and both existing local commits and found no matches. Git confirms actual environment files and dependency directories are ignored.
 
 ## Tests still required
 

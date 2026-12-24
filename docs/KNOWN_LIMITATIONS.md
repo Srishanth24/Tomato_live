@@ -15,6 +15,6 @@
 - The full per-endpoint negative-case cross-product and hard-kill interleavings for every active database transaction remain unverified.
 - Local performance workloads share host hardware. Header latency is measured separately from response-body completion, and SSE chunk count is not event count.
 - Public TLS, production ingress and live cloud deployment remain unverified.
-- The parent Git repository has no commits and this project is untracked. Candidate files can be scanned, but there is no committed project history to certify.
+- The submission check scanned candidate files and the two existing local commits for the configured secret values and common key formats. A limited scan cannot detect every credential format.
 
 See FINAL_AUDIT.md for per-finding status and the other reports for actual evidence. No complete production-readiness claim follows from local test success.

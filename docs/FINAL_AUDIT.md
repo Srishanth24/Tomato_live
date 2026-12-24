@@ -89,6 +89,6 @@ Fresh checks reproduced malformed JSON handling, oversized body handling and sch
 
 The original Phase 2 and Phase 3 attachment requirements were consulted along with the Phase 1 requirements in the conversation. Phase 1's temporary technology restriction was superseded by later phases.
 
-The current Git repository has no commits and the project is untracked. A fresh limited secret-pattern scan covered 76 candidate files with no matches. Actual environment files and dependencies remain ignored. A GitHub submission and history audit cannot be certified from an uncommitted local tree.
+At the time of the initial audit the project was untracked. That scan covered 76 candidate files with no matches. A later submission check scanned the current candidate files and two existing local commits with no matches. Actual environment files and dependencies remain ignored.
 
 Next work should address A01–A03 first, then A04–A13/A18 and operational risks. Each fix needs regression coverage and a full suite run. Architectural changes and fixes await approval.

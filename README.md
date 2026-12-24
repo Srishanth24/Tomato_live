@@ -1,6 +1,22 @@
 # Tomato Live
 
-Tomato Live is an order dispatch and live tracking API. It supports customer orders, signed payment events, restaurant status updates, rider offers, SSE tracking and customer support grounded in order data.
+Tomato Live is an order dispatch and live tracking platform. Its React app provides customer, restaurant and rider workspaces backed by an Express API, PostgreSQL and Redis.
+
+## Start here for assessment
+
+Install Node.js 24 and start Docker Desktop or Docker Engine with Compose v2. From the repository root, run the isolated browser walkthrough:
+
+```sh
+npm ci
+npm --prefix frontend ci
+npm --prefix frontend run smoke
+```
+
+The walkthrough uses an installed Microsoft Edge on Windows when available. Otherwise, run `npx playwright-core install chromium` from `frontend/` before running the smoke command. You can also set `PLAYWRIGHT_BROWSER` to an installed Chromium executable.
+
+The walkthrough creates its own PostgreSQL and Redis services, applies the migrations, starts the API and worker, and exercises Demo Lab in a browser. It checks payment, delivery, cancellation, offer rejection and expiry, live tracking and support. It needs no project `.env`, provider account or test credentials. It removes its temporary Compose services and volumes at the end.
+
+For manual testing, follow [Local setup](#local-setup) and [Demo workflow](#demo-workflow). See the [API routes](#api), [audit](docs/FINAL_AUDIT.md), [test report](docs/TEST_REPORT.md) and [load measurements](docs/PERFORMANCE_REPORT.md) for assessment evidence.
 
 ## Architecture
 
@@ -24,7 +40,7 @@ Install Node.js 24 and Docker Compose. In PowerShell from the project directory:
 ```powershell
 Copy-Item .env.example .env
 # Set a private JWT_SECRET of at least 32 characters in .env.
-docker compose up -d
+docker compose up -d --wait
 npm ci
 npm run db:generate
 npm run db:deploy
@@ -32,6 +48,8 @@ npm start
 ```
 
 In another terminal run `npm run worker`. Configure `DATABASE_URL` and `REDIS_URL` to match the local services. The local Compose defaults are for development only. Never commit `.env`.
+
+On macOS or Linux, use `cp .env.example .env` in place of `Copy-Item`. Visit [API readiness](http://localhost:5000/health/ready) and [Swagger UI](http://localhost:5000/docs/) after starting the API.
 
 ## API
 
@@ -133,3 +151,64 @@ Offer acceptance checks a recently read Redis location and verifies its age agai
 ETA uses straight-line distance and configured speed, without road routing or traffic. Redis Pub/Sub is ephemeral, so reconnecting clients receive a fresh snapshot. A single VM provides no high availability. Live deployment, TLS and external provider access must be verified in the target environment.
 
 The Prisma CLI dependency tree currently reports high-severity npm advisories. The runtime image removes the affected CLI packages. The migration image retains the CLI and should run only trusted migrations. Review compatible Prisma upgrades before public deployment.
+
+## Frontend
+
+The independent React/TypeScript frontend is in `frontend/`. Install its locked dependencies separately. The Vite development server proxies same-origin `/api` requests, including the authenticated tracking stream.
+
+```powershell
+npm --prefix frontend ci
+Copy-Item frontend/.env.example frontend/.env.local
+npm start
+```
+
+Run the following in separate terminals. PostgreSQL, Redis and committed migrations must already be available as described above.
+
+```powershell
+npm run worker
+npm --prefix frontend run dev
+```
+
+Open the URL printed by Vite. `VITE_API_BASE_URL` defaults to `/api` and may be set to the full hosted API prefix, including `/api`. `VITE_DEV_API_ORIGIN` controls the local proxy target. `VITE_ENABLE_DEMO` defaults to false. Only Vite development builds can enable it. Never put signing keys or service credentials in Vite environment variables.
+
+| Account | Workspace |
+| --- | --- |
+| Customer | Registration, order creation by known restaurant ID, map or coordinate delivery selection, paginated history, order details and payment status, cancellation while placed, authenticated live tracking and support |
+| Restaurant | Status transitions and cancellation using a known order ID. The API has no restaurant order list or restaurant-readable order details endpoint. |
+| Rider | Availability, browser location, five-second pings, incoming offers and accept/reject. Enter the rider profile ID supplied by your environment. The login contract returns the user ID only. |
+| Demo | Separate customer, restaurant and rider tokens, real workflow and optional manual rider pings |
+
+The API's offers response contains only offer and order IDs. The rider view leaves expiration decisions to the backend, and shows assignment details only after a successful response. It has no rider load or assignment-history API to query. ETA is the backend's estimate and the map displays current reported coordinates without a route. OpenStreetMap tiles require network access and retain attribution. Session tokens are held in browser session storage for the tab. A 401 or token expiration ends the applicable session.
+
+### Demo workflow
+
+Use an isolated backend. Set `ENABLE_EVAL_ACTORS=true` in the backend environment and restart the API. Set `VITE_ENABLE_DEMO=true` in `frontend/.env.local` and restart Vite. Open Demo Lab from the sign-in screen and provision one set of actors. Provisioning is explicit and the API enforces its own cooldown.
+
+1. Create a demo order, keeping the known demo restaurant ID and setting the total.
+2. Use the displayed order ID and your order total with the loopback-only payment helper. The helper uses the backend environment to sign the existing webhook and can be retried with the same arguments.
+3. In the Restaurant tab, accept the paid order and mark it READY.
+4. In the Rider tab, start demo location pings, wait for the offer and accept it.
+5. Watch the customer tracking panel, then return to Restaurant to confirm pickup and delivery. Ask support about the payment or delivery.
+
+```powershell
+node scripts/demo-payment.js ORDER_ID TOTAL
+```
+
+Use `DEMO_API_ORIGIN` for a different loopback HTTP port. Keep the server-side payment secret in the backend environment. The demo session expires when its actor JWTs expire.
+
+### Build, deploy and verify
+
+```powershell
+npm --prefix frontend run typecheck
+npm --prefix frontend test
+npm --prefix frontend run build
+npm --prefix frontend run smoke
+```
+
+The browser smoke command requires Docker Compose and Microsoft Edge on Windows, or `PLAYWRIGHT_BROWSER` pointing to a compatible Chromium executable. It starts the production backend and worker in a disposable Compose project, runs the Vite demo and cleans up that project's containers and volumes. It does not require the live model provider.
+
+The walkthrough checks delivery with all three demo actors, then exercises cancellation, offer rejection and real offer expiry in separate orders. It also checks the actor provisioning cooldown, session reload, invalid order amounts, payment signature and replay rules, authorization and mobile navigation.
+
+Deploy the generated `frontend/dist/` directory to static hosting with SPA fallback to `index.html` for application routes. Forward `/api` to the backend if hosting on the same origin. Keep proxy buffering off and set an idle timeout above the 25-second tracking heartbeat. For split hosting, set `VITE_API_BASE_URL` at build time to the HTTPS backend API URL and add the frontend origin to backend `CORS_ORIGINS`. Production bundles disable Demo Lab.
+
+If these gaps become product requirements, the smallest backend additions would be an ownership-scoped restaurant order list, a self-profile lookup for the authenticated rider, and an authoritative `expires_at` value on the existing offers response. Those changes are outside this frontend and require their own API contract tests.

@@ -12,7 +12,7 @@ Prisma 6.19.3 remains the latest published 6.x release checked during remediatio
 
 Assessment Ready is a local verdict. Production release still requires resolving or explicitly accepting the remaining deployment/tooling/documentation gaps.
 
-A fresh limited secret scan checked project candidate files against common secret patterns and the actual configured JWT/provider values without printing those values. It found no matches. Environment files, dependencies and backup archives remain ignored. This does not certify every possible credential format or unrelated files in the parent repository.
+A limited submission scan checked candidate files and both existing local commits for common secret formats and configured private values. It found no matches. Environment files, dependencies and backup archives remain ignored.
 
 Final local verification passed two consecutive 62-test suites, all 11 disposable production recovery checks and the four requested load scenarios. The final fifteen-minute run delivered 300 orders with zero unexpected failures or assignment/capacity violations. Details and resource samples are in remediation-verification.json and PERFORMANCE_REPORT.md.
 
