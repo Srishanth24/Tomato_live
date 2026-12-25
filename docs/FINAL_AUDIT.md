@@ -2,7 +2,7 @@
 
 ## Final assessment review
 
-The review started from GitHub commit `1deea0f` with a clean working tree. The priority order was Redis and tracking correctness, evaluator contract compatibility, combined deployment, then evidence and submission materials. No remote changes were made.
+The review started from GitHub commit `1deea0f` with a clean working tree. The priority order was Redis and tracking correctness, evaluator contract compatibility, combined deployment, then evidence and submission materials. The audited application was pushed after approval as `187f874`.
 
 | Finding | Severity | Root cause | Change and verification |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ The review started from GitHub commit `1deea0f` with a clean working tree. The p
 | No admin operator provisioning | Medium | ADMIN JWT support existed without a route or CLI to create an admin. | `scripts/create-admin.js` reads a private password on stdin, bcrypt-hashes it and creates a new account. Tests verify an ADMIN login and no role bypass or promotion. |
 | Compose served only the API and local data ports bound on all interfaces | Medium | Nginx lacked frontend assets and SPA fallback. Local service mappings omitted the host bind. | Docker builds the React bundle into Nginx. API, docs, health and SSE remain proxied. Local PostgreSQL/Redis and the production proxy default to loopback. Clean-copy browser and recovery passed. |
 
-The package audit returned four high entries confined to the Prisma CLI tree, with 6.19.3 still the latest 6.x release checked. Frontend audit reported zero. The runtime artifact excluded the affected CLI packages in the recovery test. The configured provider returned 429 `credit_balance_exhausted`. No live-provider success, public deployment or remote CI execution is claimed.
+The package audit returned four high entries confined to the Prisma CLI tree, with 6.19.3 still the latest 6.x release checked. Frontend audit reported zero. The runtime artifact excluded the affected CLI packages in the recovery test. An earlier provider probe returned HTTP 429 `credit_balance_exhausted`. The author later reported successful manual external testing. External tool calls and prompt-level grounding remain unconfirmed. [AI support test evidence](TEST_REPORT.md#ai-support-verification). Public deployment remains unverified. GitHub Actions passed on `187f874`, and a fresh clone of that revision passed local backend, frontend and browser checks. [Verified CI run](https://github.com/Srishanth24/Tomato_live/actions/runs/51775261701).
 
 ## Earlier remediation results
 
@@ -32,7 +32,7 @@ This section supersedes the historical Phase A findings below. All original 44 t
 | A06 | Oversize exception fell through to 500 | errorHandler.js, nginx.conf | API 413 regression and production proxy configuration. | Fixed |
 | A07 | GEO latitude mismatch and generated boundary offsets | schemas.js, evalSchemas.js, evalController.js | Invalid latitude/type and generated actor boundary regressions. | Fixed |
 | A08 | Coercion accepted boolean/null input | schemas.js | Monetary and coordinate type regression, real numeric simulator requests. | Fixed |
-| A09 | No owned payment tool/render field | supportService.js | Local provider payment fact test and old-owned-order fallback test. | Fixed locally. External service success unverified |
+| A09 | No owned payment tool/render field | supportService.js | Local provider payment fact test and old-owned-order fallback test. | Fixed and verified locally |
 | A10 | Unbounded lookup, model lacked initial owned IDs | supportService.js, orderService.js, orderRepository.js, orderController.js | Old owned ID, multiple orders, bounded disjoint pagination tests. | Fixed locally |
 | A11 | Unlimited worker connection policy used by HTTP | redis.js, locationService.js | Bounded HTTP connection, disabled offline queue, server-side stale-write deadline. Disposable outage and CLIENT PAUSE tests. | Fixed for tested paths. Already accepted non-location commands cannot be revoked |
 | A12 | Published outbox could not repair lost/exhausted jobs | dispatchWorker.js, dispatchQueue.js | Bounded READY keyset repair, stable job identity, exhausted retry test and disposable Redis-loss recovery. | Fixed for tested recovery cases |

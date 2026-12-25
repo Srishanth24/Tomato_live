@@ -15,10 +15,10 @@ This log records the project history visible in the development conversation and
 
 ## Human decisions and attribution
 
-The author supplied the assignment objectives, technology constraints, required evaluator contracts and release boundaries. The author approved remediation, requested the prior submission push and supplied the attribution table above. The author reported seeing Demo Lab in their local UI. These statements do not establish direct authorship of code or personal execution of the full test suites.
+The author supplied the assignment objectives, technology constraints, required evaluator contracts and release boundaries. The author approved remediation and the final submission push, supplied the attribution table above, and reported seeing Demo Lab in their local UI. Code authorship and personally executed verification are recorded only when the author identifies the specific work.
 
 The author was asked to confirm personally written, designed, reviewed, tested or verified work and AI usage outside the visible Codex conversation. The reply confirmed the phase-level AI tools and verification evidence above. Specific human-written files, personally executed checks beyond the observed Demo Lab report, and other unlisted AI use remain unconfirmed. Add those details only with the author's confirmation.
 
 ## Automated evidence
 
-Codex made or proposed implementation, tests and documentation changes and ran local commands. Node test assertions, Vitest, OpenAPI validation, Playwright, Docker health checks and benchmark reports provide automated evidence. They are not represented as manual human verification. Links to the actual results are in [the test report](docs/TEST_REPORT.md) and [submission checklist](docs/SUBMISSION_CHECKLIST.md). A protocol-compatible local model test does not prove external model availability.
+Codex made or proposed implementation, tests and documentation changes, ran local commands and verified the completed GitHub Actions run. Node test assertions, Vitest, OpenAPI validation, Playwright, Docker health checks, benchmark reports and GitHub Actions provide automated evidence. The [test report](docs/TEST_REPORT.md) and [submission checklist](docs/SUBMISSION_CHECKLIST.md) contain the results. The project author's separately reported external provider test is recorded as manual testing, with tool calls and answers unconfirmed. [AI support test evidence](docs/TEST_REPORT.md#ai-support-verification).

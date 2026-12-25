@@ -4,13 +4,29 @@
 
 The clean-copy install used both committed lockfiles, a fresh Prisma client and an empty Compose database. OpenAPI validation, the production Compose build and startup, and the isolated browser walkthrough passed. The browser asserted that a production deep link loads the sign-in page without Demo Lab, then used Vite in development for the synthetic delivery, cancellation, payment replay, offer rejection, expiry and SSE checks. [The production recovery report](submission-operations.json) records 11 passing checks.
 
-The final backend suite passed **68/68 twice**, with zero failed and zero skipped in both runs. Runtime was 149.926 and 150.248 seconds. The frontend suite passed **10/10** with zero failures or skips, and the production build passed. The final clean browser repeat additionally verified actual production-frontend registration, incorrect credentials, login, session reload and sign-out. A synthetic external model probe returned HTTP 429 `credit_balance_exhausted`. Existing local provider tests cover owned tool facts, malformed results, timeouts and fallback.
+The final backend suite passed **68/68 twice**, with zero failed and zero skipped in both runs. Runtime was 149.926 and 150.248 seconds. The frontend suite passed **10/10** with zero failures or skips, and the production build passed. The final clean browser repeat additionally verified actual production-frontend registration, incorrect credentials, login, session reload and sign-out.
 
 Initial verification runs exposed an unavailable local Docker/Redis service and a Windows Prisma binary locked by existing processes. Docker was started, Prisma clients were generated in a fresh dependency tree and the smoke tests were repeated. The first expanded backend suite also showed that the new actor test shared another suite's loopback rate-limit key. The test now uses its own simulated client address behind a trusted local proxy. The production limiter remains enabled.
 
 Use `npm run openapi:validate`, `npm test`, `npm --prefix frontend test`, `npm --prefix frontend run build`, `npm --prefix frontend run smoke` and `node scripts/verify-operations.js` to reproduce. The browser and recovery scripts own their Compose projects. The backend suite requires PostgreSQL with database-creation rights and reachable Redis, and owns only its temporary database and namespace.
 
-Five production configuration probes passed. Ordinary production accepted private settings, rejected the test webhook secret and the actor hook outside assessment mode, and rejected a placeholder database password. Isolated assessment mode accepted the required test secret and actor hook together. The CI YAML parsed locally with both triggers, PostgreSQL/Redis services and required checks present. A remote Actions run remains pending.
+Five production configuration probes passed. Ordinary production accepted private settings, rejected the test webhook secret and the actor hook outside assessment mode, and rejected a placeholder database password. Isolated assessment mode accepted the required test secret and actor hook together.
+
+GitHub Actions passed on `187f87484e5153fa0317f2c61d6b3c30ed558c03`, including dependency installation, Prisma validation, generation and migrations, OpenAPI validation, backend tests, frontend tests and the frontend build. [Verified CI run](https://github.com/Srishanth24/Tomato_live/actions/runs/51775261701).
+
+A separate fresh clone of that exact GitHub commit had no local `.env` files or dependency directories at checkout. Both lockfiles installed. The backend passed 68 tests with zero failures or skips against disposable PostgreSQL and Redis, and the frontend passed 10 with zero failures or skips. OpenAPI validation, a production Docker build and the isolated browser walkthrough also passed. These checks ran locally from the GitHub clone.
+
+## AI support verification
+
+The project author reported a successful manual external LLM provider test after an earlier automated probe returned HTTP 429 `credit_balance_exhausted`. The available material contains no response body or provider trace for the successful manual test. Its exact prompts, tool calls and rendered answers remain unconfirmed. The earlier 429 records the outcome of that probe.
+
+| Check | Recorded evidence | External manual run |
+| --- | --- | --- |
+| Provider tool calls | The local protocol test asserts `llm_tools_grounded` and inspects the verified tool results sent back to its test provider. [Support integration tests](../tests/integration/support.test.js) | The author reports provider success. The tool-calling path is unconfirmed for that run. |
+| “Where is my order?” | The exact prompt is exercised through `grounded_fallback` with owned `PLACED` status and unavailable ETA. A separate local tool test covers verified status, location and ETA using a combined tracking question. [HTTP integration tests](../tests/integration/http.test.js) · [Support integration tests](../tests/integration/support.test.js) | The response and grounding are unconfirmed. |
+| “Why is my order late?” | Local tests exercise the delay tool in the combined tracking request and verify classification evidence for preparation, stalled dispatch and rider availability. [Support integration tests](../tests/integration/support.test.js) · [Delay integration tests](../tests/integration/delay.test.js) | The response and grounding are unconfirmed. |
+
+For each prompt, a redacted `POST /api/support/ask` response can establish the route taken. `data.provider: "llm_tools_grounded"` indicates that the application accepted a tool-backed plan. `grounded_fallback` indicates that it rendered directly from backend data. The returned answer and its supporting test order facts establish which details were grounded. [Support service](../src/services/supportService.js).
 
 ## Earlier assignment submission verification
 
@@ -34,7 +50,7 @@ The disposable operations harness verifies fresh production startup, documentati
 
 Intermediate recovery runs exposed stale Nginx upstream addressing after parallel restarts. Internal readiness returned 200 while the proxy returned 502. The updated resolver configuration recovered on repetition. A separate intermediate test-start failure was a temporary subnet overlap while a diagnostic deployment was still cleaning up. The harness now uses a generated subnet.
 
-External provider verification returned HTTP 429 with credit_balance_exhausted. Local protocol tests demonstrate owned tools and fallback, and do not establish external provider success.
+The external provider probe during remediation returned HTTP 429 `credit_balance_exhausted`. The later manual report and its evidence limits are recorded under [AI support verification](#ai-support-verification).
 
 ## Reproducing the remediation checks
 
@@ -86,7 +102,7 @@ The initial candidate scan covered 76 project files and found zero matches for t
 
 The complete per-endpoint negative matrix, full HTTP delivery workflow assertions, cancellation/assignment and acceptance/expiration races, late payment policy, event-ID payload reuse, 50-request idempotency/payment HTTP races, multi-worker fault recovery, Redis/PostgreSQL interruption, heartbeat/reconnection/slow SSE, production persistence restart, restore/rollback drills, 15-minute soak and overload recovery have not been established by existing tests.
 
-The provider tests use a local protocol-compatible server. They cover tool results, foreign tool IDs, fabricated prose, errors/timeouts and fallback. Successful external LLM service access remains unverified.
+The provider tests use a local protocol-compatible server. They cover tool results, foreign tool IDs, fabricated prose, errors, timeouts and fallback. Captured external tool calls and grounded responses for both assessment prompts remain outstanding. See [AI support verification](#ai-support-verification).
 
 ## Reproduction
 

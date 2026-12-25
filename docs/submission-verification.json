@@ -44,8 +44,33 @@
   "provider": {
     "status": 429,
     "code": "credit_balance_exhausted",
-    "toolCallReceived": false
+    "toolCallReceived": false,
+    "scope": "Earlier automated external provider probe"
   },
-  "githubActionsRemoteVerified": false,
+  "externalProviderManualTest": {
+    "reportedBy": "project author",
+    "reportedSuccessful": true,
+    "responseOrTraceAvailable": false,
+    "toolCallsConfirmed": null,
+    "groundedAnswersConfirmed": {
+      "Where is my order?": null,
+      "Why is my order late?": null
+    }
+  },
+  "githubActionsRemoteVerified": true,
+  "githubActions": {
+    "commit": "187f87484e5153fa0317f2c61d6b3c30ed558c03",
+    "runId": 51775261701,
+    "conclusion": "success",
+    "url": "https://github.com/Srishanth24/Tomato_live/actions/runs/51775261701"
+  },
+  "freshGithubClone": {
+    "commit": "187f87484e5153fa0317f2c61d6b3c30ed558c03",
+    "backend": { "passed": 68, "failed": 0, "skipped": 0 },
+    "frontend": { "passed": 10, "failed": 0, "skipped": 0 },
+    "openapiValidated": true,
+    "productionDockerBuild": true,
+    "browserSmokePassed": true
+  },
   "publicDeploymentVerified": false
 }

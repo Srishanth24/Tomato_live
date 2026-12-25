@@ -29,9 +29,9 @@ npm --prefix frontend run smoke
 
 Set `PLAYWRIGHT_BROWSER` if you use another installed Chromium executable. Allow a few minutes for initial builds and at least 30 seconds for the offer-expiry check. Look for `Browser smoke passed`. The runner creates and removes a disposable Compose stack with a fresh database, queue, API, worker, Nginx and browser session. It needs no project environment file, live provider account or shared test credentials.
 
-For manual testing, begin with [local setup](#local-setup) and [Demo Lab](#demo-workflow). See the [architecture diagrams](ARCHITECTURE.md), [AI usage log](AI_USAGE_LOG.md), [submission checklist](docs/SUBMISSION_CHECKLIST.md), [audit](docs/FINAL_AUDIT.md), [test report](docs/TEST_REPORT.md) and [load measurements](docs/PERFORMANCE_REPORT.md).
+For manual testing, begin with [local setup](#local-setup) and [Demo Lab](#demo-workflow). For the assessment discussion, see the [walkthrough guide](docs/WALKTHROUGH_GUIDE.md) and [architecture diagrams](ARCHITECTURE.md). Submission evidence is in the [checklist](docs/SUBMISSION_CHECKLIST.md), [AI usage log](AI_USAGE_LOG.md), [audit](docs/FINAL_AUDIT.md), [test report](docs/TEST_REPORT.md) and [load measurements](docs/PERFORMANCE_REPORT.md).
 
-**Public deployment is pending.** CI configuration is included. This revision has no verified GitHub Actions run.
+**Public deployment is pending.** GitHub Actions passed for application commit `187f87484e5153fa0317f2c61d6b3c30ed558c03`. The same commit passed a fresh GitHub clone and local browser walkthrough. [Verified CI run](https://github.com/Srishanth24/Tomato_live/actions/runs/51775261701).
 
 | Requirement | Implementation |
 | --- | --- |
@@ -44,7 +44,9 @@ For manual testing, begin with [local setup](#local-setup) and [Demo Lab](#demo-
 | M7 | Owned support tools, evidence-based delay classification and fallback |
 | G1 | PostgreSQL integration tests for assignment, capacity and cancellation races |
 | G2 | API-driven 100-rider, 200-order simulator |
-| Bonus | Redis rate limiting, OpenAPI and a full-stack demo |
+| Mandatory API documentation | OpenAPI 3.0 validation and Swagger UI at `/docs` |
+| Assignment bonus | Redis-backed rate limiting |
+| Optional frontend | React role workspaces and local Demo Lab |
 
 ## Screenshots
 
@@ -147,11 +149,13 @@ Webhook verification uses HMAC-SHA256 over the timestamp, a dot and the exact ra
 
 Support tools retrieve only customer-owned data. The provider receives verified tool results, and the server renders verified fields into the answer. Missing keys, provider failures and timeouts use the deterministic fallback. Set `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_BASE_URL` and `OPENAI_TIMEOUT_MS` for an OpenAI-compatible provider supporting tool calls.
 
+The project author reports a successful manual test with the external LLM provider. The saved automated evidence covers tool calling against a local protocol-compatible provider. The external test's tool calls and answers to “Where is my order?” and “Why is my order late?” could not be confirmed from the available records. See the [AI support test evidence](docs/TEST_REPORT.md#ai-support-verification).
+
 ## Tests and load
 
 Approved audit remediation and its evidence are tracked in `docs/FINAL_AUDIT.md`. Run operational recovery, persistence and backup/restore checks only through the disposable harness `node scripts/verify-operations.js`. See `docs/OPERATIONS_RUNBOOK.md` for private backup handling and deployment recovery procedures.
 
-The [test report](docs/TEST_REPORT.md) records the latest full suites, OpenAPI validation, browser walkthrough and 11 production recovery checks. New benchmark runs and their raw evidence are in the [performance report](docs/PERFORMANCE_REPORT.md). The [known limitations](docs/KNOWN_LIMITATIONS.md) record external LLM quota exhaustion and migration-tool advisories.
+The [test report](docs/TEST_REPORT.md) records the latest full suites, OpenAPI validation, browser walkthrough and 11 production recovery checks. Benchmark runs and their raw evidence are in the [performance report](docs/PERFORMANCE_REPORT.md). The [known limitations](docs/KNOWN_LIMITATIONS.md) record the earlier external LLM quota error, the scope of the later manual verification and migration-tool advisories.
 
 ```powershell
 npm test

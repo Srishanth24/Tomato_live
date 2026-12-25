@@ -4,6 +4,17 @@
 
 The root [architecture](../ARCHITECTURE.md), [AI usage log](../AI_USAGE_LOG.md) and [checklist](SUBMISSION_CHECKLIST.md) are the submission entry points. The final regression adds tests for Redis MULTI semantics, repeat actor provisioning and exact hook keys, admin authorization, contract validation, terminal event privacy and SSE JWT expiry. The production Nginx image serves both React and the existing API. The clean-copy browser and operations tests use synthetic data and disposable services. Results in the final sections of the test and performance reports supersede the earlier baselines below.
 
+GitHub Actions passed on `187f87484e5153fa0317f2c61d6b3c30ed558c03`. [Verified CI run](https://github.com/Srishanth24/Tomato_live/actions/runs/51775261701).
+
+### Current M7 evidence
+
+| Requirement | Verification | Status |
+| --- | --- | --- |
+| Configurable model tool calling and customer-owned facts | Local protocol test checks the tool results returned to the provider and the accepted grounded answer. [Support integration tests](../tests/integration/support.test.js) | Covered locally |
+| Successful external provider use | The project author reports successful manual testing. An earlier automated probe returned HTTP 429 `credit_balance_exhausted`. | Manually reported. Tool calls unconfirmed for that run. |
+| “Where is my order?” | Exact prompt exercised through deterministic fallback. The local protocol test exercises location, status and ETA in a combined request. [HTTP integration tests](../tests/integration/http.test.js) · [Support integration tests](../tests/integration/support.test.js) | Local coverage recorded. External answer and grounding unconfirmed. |
+| “Why is my order late?” | Local protocol test exercises the delay tool. Integration tests assert the classification and supporting evidence for representative delays. [Support integration tests](../tests/integration/support.test.js) · [Delay integration tests](../tests/integration/delay.test.js) | Local coverage recorded. External answer and grounding unconfirmed. |
+
 ## Approved remediation update
 
 The Phase A matrix below is historical. FINAL_AUDIT.md contains the current per-finding status and supersedes its original gaps.
@@ -21,7 +32,7 @@ The Phase A matrix below is historical. FINAL_AUDIT.md contains the current per-
 | Expanded concurrency | Existing invariants preserved | 50 simultaneous HTTP idempotency requests and 50 different-order payment HTTP calls |
 | Expanded performance | Scenario-aware isolated runner | G2, evaluator, two-worker burst and fifteen-minute SSE run JSON artifacts |
 
-The full endpoint-negative matrix, external provider success, image OS vulnerability scan and destructive schema rollback remain unverified.
+The full endpoint-negative matrix, image OS vulnerability scan and destructive schema rollback remain unverified. See [current M7 evidence](#current-m7-evidence) for the later manual provider report.
 
 Final evidence consists of 62/62 tests passing in each of two consecutive runs, 11 production recovery checks passing, and successful G2, evaluator, contention and fifteen-minute SSE runs. The final sustained run recorded 300 deliveries and 104707 requests. Terminal-order coordinate privacy was checked in the full suites and rebuilt production harness after the soak processes had started. See PERFORMANCE_REPORT.md for that version boundary.
 
@@ -81,7 +92,7 @@ Statuses distinguish implemented behavior with prior local tests (Covered), inco
 | Requirement | Implementation | Endpoint / tests | Status |
 | --- | --- | --- | --- |
 | Customer support with real backend tools and owned data | supportService.js | POST /api/support/ask, support integration tests | Covered locally |
-| Genuine configurable model tool calls feeding verified results back | supportService.js | Local provider “receives verified tool results…” | Partial. External success unverified |
+| Genuine configurable model tool calls feeding verified results back | supportService.js | Local provider “receives verified tool results…” | Covered locally. Current external evidence is recorded above. |
 | No invented status/location/ETA, unsupported safe fallback | supportService.js | Foreign/invented/model failure tests | Covered in local protocol tests |
 | Multiple orders and explicit IDs | supportService.js | Multiple/listed/foreign order tests | Partial. Recent-order selection limitation A10 |
 | Payment question support in new audit scope | supportService.js | No payment-specific test/tool | Missing, A09 |
@@ -98,7 +109,7 @@ Statuses distinguish implemented behavior with prior local tests (Covered), inco
 | Configurable CORS/proxy and Nginx SSE | env.js, app.js, deploy/nginx.conf | Prior proxy SSE smoke | Covered common topology. TLS ingress unverified |
 | Secrets excluded, no committed dependencies | .gitignore, .dockerignore, env examples | Candidate scan, no tracked project files | Partial. No committed submission/history exists |
 | Deployment instructions, diagram, state/concurrency/tool/load explanation | README.md, docs/architecture.md | Source review | Covered with operational omissions A15 |
-| Live deployment and provider verification | No deployed evidence | None | Unverified |
+| Public deployment | Production Compose and operations runbook | Local production harness only | Public endpoint unverified |
 
 ## Expanded audit execution requirements
 
