@@ -1,5 +1,15 @@
 # Requirement traceability
 
+## Product upgrade compatibility
+
+| Assessment path | Preserved behavior | Local evidence |
+| --- | --- | --- |
+| `/api/eval/actors`, `/api/orders` | Exact synthetic actor envelope and legacy total-based checkout under both assessment flags. Menu checkout uses server prices in ordinary mode. | [Actor contract](../tests/integration/submission.test.js) and [catalog checkout](../tests/integration/catalog.test.js) |
+| `/api/orders/:id/status`, `/api/payments/webhook` | Existing state changes, raw-body HMAC and paid acceptance gate. Later signed failure or refund events preserve capture state. | [Existing HTTP contract](../tests/integration/http.test.js) and [payment lifecycle](../tests/integration/paymentLifecycle.test.js) |
+| `/api/riders/:id/location`, offers and acceptance | Five-second pings, exact legacy offer keys, 30-second expiry and transactional capacity behavior. | [Rate limit](../tests/integration/rateLimit.test.js), [dispatch rounds](../tests/integration/dispatchRounds.test.js) and [workspaces](../tests/integration/workspaces.test.js) |
+| `/api/orders/:id`, tracking, support and `/docs` | Customer ownership, fresh SSE, terminal privacy, grounded support and validated OpenAPI. | [Tracking](../tests/integration/tracking.test.js), [support](../tests/integration/support.test.js) and [OpenAPI](../tests/unit/openapi.test.js) |
+| Bearer clients | Access token and actor claims remain directly usable. Browser refresh opt-in has separate rotation and revocation. | [Sessions](../tests/integration/sessions.test.js) and [submission tests](../tests/integration/submission.test.js) |
+
 ## Final assessment additions
 
 The root [architecture](../ARCHITECTURE.md), [AI usage log](../AI_USAGE_LOG.md) and [checklist](SUBMISSION_CHECKLIST.md) are the submission entry points. The final regression adds tests for Redis MULTI semantics, repeat actor provisioning and exact hook keys, admin authorization, contract validation, terminal event privacy and SSE JWT expiry. The production Nginx image serves both React and the existing API. The clean-copy browser and operations tests use synthetic data and disposable services. Results in the final sections of the test and performance reports supersede the earlier baselines below.
@@ -12,8 +22,8 @@ GitHub Actions passed on `187f87484e5153fa0317f2c61d6b3c30ed558c03`. [Verified C
 | --- | --- | --- |
 | Configurable model tool calling and customer-owned facts | Local protocol test checks the tool results returned to the provider and the accepted grounded answer. [Support integration tests](../tests/integration/support.test.js) | Covered locally |
 | Successful external provider use | The project author reports successful manual testing. An earlier automated probe returned HTTP 429 `credit_balance_exhausted`. | Manually reported. Tool calls unconfirmed for that run. |
-| “Where is my order?” | Exact prompt exercised through deterministic fallback. The local protocol test exercises location, status and ETA in a combined request. [HTTP integration tests](../tests/integration/http.test.js) · [Support integration tests](../tests/integration/support.test.js) | Local coverage recorded. External answer and grounding unconfirmed. |
-| “Why is my order late?” | Local protocol test exercises the delay tool. Integration tests assert the classification and supporting evidence for representative delays. [Support integration tests](../tests/integration/support.test.js) · [Delay integration tests](../tests/integration/delay.test.js) | Local coverage recorded. External answer and grounding unconfirmed. |
+| “Where is my order?” | Exact prompt exercised through deterministic fallback and the local protocol provider's owned status and location tools. [HTTP integration tests](../tests/integration/http.test.js) · [Support integration tests](../tests/integration/support.test.js) | Local coverage recorded. External answer and grounding unconfirmed. |
+| “Why is my order late?” | Exact prompt exercises the local delay tool with unknown and recorded preparation evidence. Separate tests cover stalled dispatch and unavailable riders. [Support integration tests](../tests/integration/support.test.js) · [Delay integration tests](../tests/integration/delay.test.js) | Local coverage recorded. External answer and grounding unconfirmed. |
 
 ## Approved remediation update
 

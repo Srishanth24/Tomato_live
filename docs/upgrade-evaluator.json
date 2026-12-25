@@ -1,0 +1,63 @@
+{
+  "scenario": {
+    "name": "evaluator",
+    "elapsedMs": 154851,
+    "riders": 100,
+    "targetOrders": 300,
+    "creationWindowMs": 120000,
+    "riderCapacity": 2,
+    "locationPingIntervalMs": 5000,
+    "pickupDelayMs": 8000,
+    "deliveryDelayMs": 20000
+  },
+  "ordersCreated": 300,
+  "paymentsProcessed": 300,
+  "ordersReachedReady": 300,
+  "ordersAssigned": 300,
+  "ordersDelivered": 300,
+  "unassignedOrders": 0,
+  "unassignedReasons": {},
+  "duplicateAssignments": 0,
+  "riderCapacityViolations": 0,
+  "expirationProbe": {
+    "offered": true,
+    "lateAcceptanceStatus": 409,
+    "verified": true
+  },
+  "offerConflicts": 0,
+  "requestCount": 18407,
+  "requestFailures": 0,
+  "failures": [],
+  "httpStatusCounts": {
+    "200": 18104,
+    "201": 302,
+    "409": 1
+  },
+  "apiLatencyMs": {
+    "samples": 18407,
+    "p50": 18.102399999996123,
+    "p95": 51.26929999999993,
+    "p99": 84.57719999999972
+  },
+  "sse": {
+    "opened": 0,
+    "receivedChunks": 0
+  },
+  "queueCounts": {
+    "active": 0,
+    "completed": 604,
+    "delayed": 0,
+    "failed": 0,
+    "prioritized": 0,
+    "waiting": 0,
+    "waiting-children": 0
+  },
+  "transactionRetries": 292,
+  "dispatchLatencyMs": {
+    "samples": 300,
+    "p50": 695,
+    "p95": 1142,
+    "p99": 1203
+  },
+  "failedBullMQJobs": 0
+}

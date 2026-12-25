@@ -2,6 +2,16 @@
 
 **Target** — India AI Open Round 2, Software Engineer (Backend). Local verification, GitHub Actions and public deployment have separate evidence.
 
+The entries below preserve the verified submission baseline. The [product upgrade findings](PRODUCT_UPGRADE.md#findings-and-scope), [test report](TEST_REPORT.md) and [benchmark comparison](PERFORMANCE_REPORT.md) contain the new local evidence. Remote CI for the upgrade is pending an approved push.
+
+| Product upgrade gate | Evidence |
+| --- | --- |
+| Baseline-to-current and empty-database migrations | Both passed, with historical fixture verification on the baseline migration drill. |
+| Local regression and static checks | 92 backend and 10 frontend tests passed. Lint, frontend build and OpenAPI passed. |
+| Ordinary ordering and original Demo Lab | Both passed the isolated clean-copy browser walkthrough, including refresh rotation and pickup and delivery. |
+| Production recovery and ARM64 | All 11 disposable checks passed. API and web images built for ARM64, and bcrypt and Prisma ran under local emulation. |
+| External provider and hosted deployment | Manual provider success was previously reported. External tool traces, public HTTPS and host monitoring remain pending. |
+
 | Requirement | Status | Evidence | Remaining action |
 | --- | --- | --- | --- |
 | Fresh GitHub clone and documented commands | PASS | Commit `187f874` was cloned from GitHub. Both lockfiles installed, 68 backend and 10 frontend tests passed, and the production Docker browser walkthrough passed. | Repeat when the application revision changes. |

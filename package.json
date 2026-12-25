@@ -15,6 +15,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "openapi:validate": "node scripts/validate-openapi.js",
+    "lint": "eslint src scripts tests eslint.config.js",
+    "lint:frontend": "eslint frontend/src frontend/scripts",
+    "format": "prettier --write \"src/**/*.js\" \"frontend/src/**/*.{ts,tsx}\"",
     "admin:create": "node scripts/create-admin.js"
   },
   "dependencies": {
@@ -27,13 +30,19 @@
     "helmet": "^8.1.0",
     "ioredis": "^6.2.0",
     "jsonwebtoken": "^9.0.2",
+    "pino": "^10.4.0",
     "swagger-ui-express": "^5.0.1",
     "zod": "^4.1.12"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
     "prisma": "^6.19.0",
-    "supertest": "^7.1.4"
+    "supertest": "^7.1.4",
+    "typescript-eslint": "^8.77.0"
   },
   "engines": {
     "node": ">=20"

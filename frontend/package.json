@@ -8,6 +8,7 @@
   "build": "tsc --noEmit && vite build",
   "typecheck": "tsc --noEmit",
   "test": "vitest run",
+  "lint": "npm --prefix .. run lint:frontend",
   "preview": "vite preview",
   "smoke": "node scripts/smoke.mjs"
  },

@@ -6,7 +6,7 @@ Express controllers own HTTP parsing and response formatting. Zod schemas valida
 
 ## Idempotent order creation
 
-`Order` has a unique `(customerId, idempotencyKey)` constraint, so keys are scoped to the authenticated customer and concurrent inserts cannot create two orders. A retry compares the restaurant ID, two-decimal total and optional delivery coordinates. Matching requests return the existing order and changed payloads return 409. The unique constraint is the final concurrency guard after the initial lookup. The authenticated token supplies the customer ID.
+`Order` has a unique `(customerId, idempotencyKey)` constraint, so keys are scoped to the authenticated customer and concurrent inserts cannot create two orders. Menu checkout compares restaurant, quantities for each item and optional delivery coordinates. The price and item name are snapshotted under shared menu-row locks. The assessment-only total path compares the original total. Matching requests return the existing order and changed payloads return 409.
 
 ## State transitions
 
@@ -22,7 +22,7 @@ Express captures the exact request bytes before JSON parsing. The webhook checks
 
 When the status transaction moves an order to READY, it inserts a `DispatchOutbox` row in the same PostgreSQL transaction. The HTTP path only attempts a best-effort BullMQ enqueue; the separate worker reconciles unpublished outbox rows, so a Redis outage does not lose dispatch intent. Dispatch jobs use stable BullMQ job IDs and recheck PostgreSQL state, making duplicate jobs harmless.
 
-The worker searches Redis GEO around the restaurant, filters candidates against a Redis last-seen value newer than 60 seconds, then ranks the remaining riders by GEO distance. PostgreSQL remains authoritative: `isAvailable`, current assignments and unexpired pending offers are rechecked while holding a rider row lock. Pending offers reserve capacity so concurrent orders can reach other riders. A PostgreSQL order row lock serializes workers creating offers for the same order. `(orderId, riderId)` is unique, so an order is never offered to the same rider twice. Offers are sequential and expire after 30 seconds. Expiration and rejection write another outbox event so the next attempt can be recovered after a Redis failure.
+The worker searches Redis GEO around the restaurant, filters candidates against a Redis last-seen value newer than 60 seconds, then ranks them by distance. PostgreSQL availability, assignments and unexpired pending offers are rechecked under the rider lock. The order lock serializes workers for one order. `(orderId, riderId, round)` prevents reusing a candidate in the same round. When no current-round candidate remains, a durable cooldown advances the round until it reaches the configured budget. Exhaustion is visible to operators and can be retried explicitly. Offers remain sequential and expire after 30 seconds.
 
 Acceptance locks the order first and rider second in a READ COMMITTED transaction, rechecks offer ownership, expiry, READY/unassigned order state, availability and active assignment count, then updates both offer and assignment atomically. The rider row lock serializes capacity checks across different orders, and subsequent statements observe the latest committed assignment after waiting for that lock. The order update also requires `riderId IS NULL`; two riders cannot both assign the same order. Redis is used for discovery and queue delivery, never as the source of assignment truth.
 

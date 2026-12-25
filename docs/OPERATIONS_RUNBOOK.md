@@ -46,7 +46,7 @@ Rollback the application image only if the database schema is backward-compatibl
 
 ## Monitoring and limits
 
-GET /metrics requires a configured METRICS_TOKEN and matching bearer header. It reports process CPU/memory, request status counts and latency buckets, active requests and SSE connections. Counters reset with the process. Store a time series externally and alert on sustained memory growth, 5xx, backlog, failed jobs, repair cycles and retry frequency.
+GET /metrics requires a configured METRICS_TOKEN and matching bearer header. It reports process CPU/memory, request status counts and latency buckets, active requests and SSE activity. Tracking counters include snapshot reads, publishes, queued deliveries, coalescing, disconnects and dropped events. Set `DB_QUERY_METRICS=true` to count Prisma statements in the API process. The metrics omit query payloads and reset with the process. Store a time series externally and alert on sustained memory growth, 5xx, backlog, failed jobs, repair cycles and retry frequency.
 
 The worker writes a 30-second health record after reconciliation makes progress. Its container health check verifies that record. An unhealthy container does not automatically restart solely because of its health status under Compose. Alert or use an orchestrator when automatic remediation is required.
 

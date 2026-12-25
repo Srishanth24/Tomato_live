@@ -1,5 +1,7 @@
 @import "tailwindcss";
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#242822;background:#f7f7f3;font-synthesis:none;--ink:#242822;--muted:#60675c;--line:#e3e5de;--red:#bf2826;--red-dark:#9e1e1b;--rail:#222821;--radius:16px}
+.field select{width:100%;min-height:42px;padding:8px 12px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;font:inherit}
+.field select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 *{box-sizing:border-box}
 body{margin:0;min-width:300px}
 button{cursor:pointer}

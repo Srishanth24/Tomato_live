@@ -1,5 +1,11 @@
 # Production readiness review
 
+## Product upgrade release boundary
+
+The existing production Compose topology now runs the additional catalog, dispatch round, mock payment and refresh-session migrations. Pause baseline API and worker writers during rollout and preserve both data volumes. The [migration and release steps](PRODUCT_UPGRADE.md#release-and-rollback) describe the previous-schema drill and fix-forward recovery. Set both assessment flags only on a synthetic instance. Keep the trusted-proxy, HTTPS, independent monitoring and off-host backup requirements from the [operations runbook](OPERATIONS_RUNBOOK.md).
+
+The prior submission passed hosted GitHub Actions. The new release passed the local baseline upgrade drill, production proxy and browser walkthrough, and 11 isolated recovery checks. The ARM64 API and web targets built locally. ARM64 bcrypt and a real Prisma query passed under emulation. Public ingress and target-hardware performance remain pending. See the [current test evidence](TEST_REPORT.md#product-upgrade-verification).
+
 ## Final submission deployment
 
 The production Compose proxy now builds and serves the React bundle, returns SPA HTML for deep links, and forwards API, Swagger, readiness, metrics and unbuffered SSE. API, worker, PostgreSQL and Redis are private Docker services. Only Nginx publishes a port, loopback by default. Local dependency ports also bind to loopback. The rendered configuration was checked for service health, restart policies, named data volumes and bindings.

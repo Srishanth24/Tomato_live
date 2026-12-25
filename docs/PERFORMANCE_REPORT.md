@@ -1,5 +1,26 @@
 # Performance evidence
 
+## Product upgrade measurements
+
+This comparison uses real local API requests with 100 riders. G2 stops at assignment. The 300-order scenarios verify pickup and delivery, start with capacity two, and count the independent expired-offer probe separately. All completed upgrade scenarios shown here recorded zero unassigned orders, duplicates, capacity violations, unexpected request failures and failed BullMQ jobs.
+
+| Scenario | Created / Paid / READY / Assigned / Delivered | Dispatch p50 / p95 / p99 in ms | Retries | Raw result |
+| --- | --- | --- | ---: | --- |
+| G2 | 200 / 200 / 200 / 200 / unmeasured | 1851 / 2584 / 2708 | 879 | [JSON](upgrade-verified-g2.json) |
+| Paced evaluator, two minutes | 300 / 300 / 300 / 300 / 300 | 653 / 1112 / 1169 | 353 | [JSON](upgrade-verified-evaluator.json) |
+| Two workers, burst | 300 / 300 / 300 / 300 / 300 | 3109 / 30023 / 43649 | 1543 | [JSON](upgrade-comparison-current.json) |
+
+The previous submission measured G2 p95 4,908 ms and paced evaluator p95 1,174 ms. Its historical contention p95/p99 was 32,572/33,561 ms. Early product contention p95 reached 49,133 ms. Recovery tuning bounded the due scan, distinguished an unavailable rider from a full fleet, and let a capacity release request an early scan. The same-host, sequential contention rerun measured baseline p95/p99 **50,660/50,914 ms** and current **30,023/43,649 ms**, with all 300 delivered in both. The upgraded p99 remains higher than the earlier historical p99. These are single runs on shared hardware, with other verification processes active. [Same-host baseline JSON](upgrade-comparison-baseline.json).
+
+| Scenario | API SQL statements during sample window | API peak RSS | Mean API CPU in logical cores | Peak PostgreSQL connections |
+| --- | ---: | ---: | ---: | ---: |
+| G2 | 18,850 | 264.4 MiB | 1.980 | 20 |
+| Paced evaluator | 53,712 | 219.9 MiB | 0.332 | 15 |
+| Same-host contention baseline | Uninstrumented | 251.9 MiB | 0.412 | 31 |
+| Same-host contention upgrade | 48,379 | 272.8 MiB | 0.524 | 31 |
+
+API SQL counters retain statement counts only. PostgreSQL connection samples cover the scenario database across API and worker processes. CPU and RSS refer to the API process, and the short G2 CPU window is sensitive to startup and scheduling. A separate controlled SSE case measured **four baseline SQL snapshot reads versus one current read** for one location update delivered to two subscribers. The sustained scenario's ten streams track distinct orders and therefore measure a different pattern. [Tracking test evidence](TEST_REPORT.md#product-upgrade-verification).
+
 ## Final submission measurements
 
 | Scenario | Created / Paid / READY / Assigned / Delivered | Unassigned | Duplicates / Capacity / Request failures / Failed jobs | Dispatch p50 / p95 / p99 (ms) | Retries |

@@ -2,7 +2,15 @@
 
 [![CI](https://github.com/Srishanth24/Tomato_live/actions/workflows/ci.yml/badge.svg)](https://github.com/Srishanth24/Tomato_live/actions/workflows/ci.yml)
 
-Tomato Live is an order dispatch and live tracking platform. Its React app provides customer, restaurant and rider workspaces backed by an Express API, PostgreSQL and Redis.
+Tomato Live is a food ordering, rider dispatch and live tracking platform. Customers order from restaurant menus, kitchens manage their queues, riders manage deliveries, and operators review dispatch escalations. The Express API uses PostgreSQL and Redis. The optional React app includes a separate assessment Demo Lab.
+
+**Public deployment is pending.** GitHub Actions passed on the pre-upgrade submission revision `72e4d19eda6bf597d328ffe3befab9e47403e401`. Product upgrade results come from local verification. [Baseline CI run](https://github.com/Srishanth24/Tomato_live/actions/runs/51776999719).
+
+### Main features
+
+- Server-priced checkout with historical line items and customer-scoped idempotency.
+- Role-scoped workspaces, payment-gated preparation, asynchronous dispatch with bounded re-offer rounds and operator escalation.
+- Live ETA, evidence-based support and a signed mock payment and refund lifecycle.
 
 ## Start here for assessment
 
@@ -31,8 +39,6 @@ Set `PLAYWRIGHT_BROWSER` if you use another installed Chromium executable. Allow
 
 For manual testing, begin with [local setup](#local-setup) and [Demo Lab](#demo-workflow). For the assessment discussion, see the [walkthrough guide](docs/WALKTHROUGH_GUIDE.md) and [architecture diagrams](ARCHITECTURE.md). Submission evidence is in the [checklist](docs/SUBMISSION_CHECKLIST.md), [AI usage log](AI_USAGE_LOG.md), [audit](docs/FINAL_AUDIT.md), [test report](docs/TEST_REPORT.md) and [load measurements](docs/PERFORMANCE_REPORT.md).
 
-**Public deployment is pending.** GitHub Actions passed for application commit `187f87484e5153fa0317f2c61d6b3c30ed558c03`. The same commit passed a fresh GitHub clone and local browser walkthrough. [Verified CI run](https://github.com/Srishanth24/Tomato_live/actions/runs/51775261701).
-
 | Requirement | Implementation |
 | --- | --- |
 | M1 | JWT roles, owned resources, customer registration and operator-only admin provisioning |
@@ -55,6 +61,8 @@ Captured during the isolated browser test with synthetic actors.
 ![Tomato Live sign-in screen](docs/screenshots/sign-in.png)
 
 [Live tracking and rider workspace screenshot](docs/screenshots/tracking.png)
+
+[Delivered menu checkout from the upgraded browser walkthrough](docs/screenshots/menu-order.png)
 
 ## Repository layout
 
@@ -107,17 +115,25 @@ Swagger UI is at `/docs` and its specification at `/docs/openapi.json`. `/health
 | Endpoint | Purpose |
 | --- | --- |
 | `POST /api/auth/register`, `POST /api/auth/login` | Customer registration and JWT login |
+| `/api/auth/signup`, `/api/auth/me`, `/api/auth/refresh`, `/api/auth/logout`, `/api/auth/logout-all` | Browser signup, self-profile and session lifecycle |
+| `/api/restaurants` and `/api/restaurants/:id/menu` | Restaurant discovery and owned catalog management |
+| `/api/restaurants/me/orders`, `/api/orders/:id/preparation` | Kitchen queue and estimated readiness |
 | `POST /api/orders`, `GET /api/orders`, `GET /api/orders/:id` | Create or read owned orders |
 | `POST /api/orders/:id/status` | Authorized status transition |
 | `GET /api/orders/:id/track` | Customer-owned SSE stream |
 | `POST /api/riders/:id/location`, `PUT /api/riders/:id/availability` | Rider location and availability |
 | `GET /api/riders/:id/offers` | Rider's pending offers |
+| `/api/riders/me/offers`, `/api/riders/me/orders` | Own deadlines, assignments and delivery history |
+| `POST /api/riders/me/orders/:id/status` | Assigned rider pickup and delivery |
 | `POST /api/riders/:id/offers/:offerId/accept` or `/reject` | Respond to an offer |
 | `POST /api/payments/webhook` | Signed payment event |
 | `POST /api/support/ask` | Grounded customer support |
 | `POST /api/eval/actors` | Assessment actors, disabled by default |
+| `/api/admin/profiles`, `/api/admin/overview`, `/api/admin/orders/:id/retry-dispatch` | Operator-only onboarding, aggregate status and dispatch retry |
 
 Use bearer JWTs for protected routes and an `Idempotency-Key` for order creation. A matching retry returns the original order. A different payload using the same customer key conflicts.
+
+Ordinary checkout takes `{"restaurantId":"...","items":[{"menuItemId":"...","quantity":2}]}` plus optional delivery coordinates. The server snapshots current menu prices. A total-only request is reserved for isolated environments with both `ASSESSMENT_MODE=true` and `ENABLE_EVAL_ACTORS=true`.
 
 ### Exact evaluator hooks
 
@@ -143,7 +159,7 @@ To sign in after customer registration, send `{"email":"customer@example.test","
 
 `PLACED → ACCEPTED → READY → PICKED_UP → DELIVERED`. Customers can cancel before acceptance and restaurants before pickup. Acceptance requires a successful payment. Each transition writes history in the same transaction. READY also writes the dispatch outbox entry atomically.
 
-The worker reconciles the outbox and ranks fresh nearby riders using Redis GEO and straight-line distance. It creates a 30-second offer, reserves capacity for pending offers and moves to another candidate after rejection or expiry. Order and rider row locks protect assignment and capacity checks. Unique database constraints protect customer idempotency keys, provider event IDs and order/rider offers. Serializable payment and status transactions retry bounded transient conflicts with jitter.
+The worker reconciles the outbox and ranks fresh nearby riders using Redis GEO and straight-line distance. It sends offers only after `READY`. Each offer expires after 30 seconds and reserves capacity while pending. PostgreSQL persists a cooldown, bounded rounds and an explicit exhaustion reason. Order and rider row locks protect assignment and capacity. Unique constraints protect customer idempotency keys, provider event IDs and order/rider/round offers. Serializable payment and status transactions retry transient conflicts with bounded jitter.
 
 Webhook verification uses HMAC-SHA256 over the timestamp, a dot and the exact raw request bytes. It checks the five-minute window and compares digests timing-safely. Payment event deduplication and order payment status commit together. A payment never accepts the order for the restaurant.
 
@@ -159,6 +175,8 @@ The [test report](docs/TEST_REPORT.md) records the latest full suites, OpenAPI v
 
 ```powershell
 npm test
+npm run lint
+npm --prefix frontend run lint
 npm run simulate:assessment
 ```
 
@@ -178,7 +196,7 @@ The contention scenario uses two dispatch workers and creates 300 orders in a bu
 
 Both commands require PostgreSQL and Redis. They create a unique database and Redis namespace, run committed migrations, and clean up their own data. The PostgreSQL account needs permission to create and drop databases. Set `TEST_DATABASE_ADMIN_URL` to use a separate maintenance connection. The assessment runner launches its own API and worker and enables the actor endpoint only for that isolated run.
 
-The assessment creates 300 orders over two minutes with 100 riders of capacity two. Riders ping every five seconds. Payment, status and acceptance requests overlap, with simulated pickup and delivery delays. A separate offer is deliberately allowed to expire before a late acceptance attempt. Results include historical capacity checks and READY-to-assignment latency. The probe is excluded from order totals. In the final evaluator run, all 300 were delivered, with no duplicates, capacity violations, unexpected failures or failed queue jobs. Measured dispatch p95 was **1,174 ms**. See [the evaluator JSON](docs/submission-evaluator.json) and [other scenarios](docs/PERFORMANCE_REPORT.md).
+The latest local evaluator run created and delivered 300 orders with 100 riders of capacity two, five-second location pings and paced creation over two minutes. Dispatch p95 was **1,112 ms**, compared with **1,174 ms** in the prior submission run. It recorded zero unexpected request failures, duplicate assignments and capacity violations. The explicit late-offer probe returned 409. [Current evaluator JSON](docs/upgrade-verified-evaluator.json) · [Benchmark comparisons](docs/PERFORMANCE_REPORT.md).
 
 The original 200-order scenario remains available through `npm run simulate`. It requires a running API and worker with assessment actors enabled. Run it only against dedicated data.
 
@@ -205,7 +223,7 @@ Set `CORS_ORIGINS` to comma-separated exact browser origins. `PROXY_IP`, `APP_SU
 
 For isolated assessment set `ASSESSMENT_MODE=true`, `PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test` and `ENABLE_EVAL_ACTORS=true`. The actor endpoint is unauthenticated within its bounded throttle. Keep real users and payments in a separate database. Ordinary production leaves both flags false and uses a private webhook secret. See the [HTTPS and uptime runbook](docs/OPERATIONS_RUNBOOK.md).
 
-To deploy an update, rebuild and run the same `up -d --build --wait` command. Inspect migration and service logs with `docker compose --env-file .env.production -f compose.production.yml logs migrate api worker`. Never use `down -v` on a deployed database.
+For the product upgrade, back up PostgreSQL and pause the old API and worker during migration so both versions do not write offers against different round assumptions. Rebuild and run the same `up -d --build --wait` command. Inspect migration and service logs with `docker compose --env-file .env.production -f compose.production.yml logs migrate api worker`. Preserve both data volumes. See the [upgrade steps](docs/PRODUCT_UPGRADE.md#release-and-rollback).
 
 For an isolated assessment deployment with actors enabled, set `SMOKE_BASE_URL` and the matching `PAYMENT_WEBHOOK_SECRET`, then run `node scripts/smoke-deployment.js` from the source checkout. It creates test records and checks the proxy, payment, worker and SSE path. Do not run it against a live customer database.
 
@@ -215,7 +233,7 @@ Tracking now shares a Redis subscriber per API process and enforces configurable
 
 Completed and failed queue retention is bounded by count and age. Worker reconciliation scans READY unassigned orders in batches and uses one reusable repair job identity per order. PostgreSQL checks remain authoritative if retained job IDs disappear.
 
-Pickup and delivery require an assigned rider. A late successful payment on a cancelled order is recorded as a real payment, leaves the order cancelled and returns `reviewRequired=true`, `refundIssued=false`. No refund integration or automated review queue exists.
+Pickup and delivery require an assigned rider. Cancellation after successful payment, or a successful payment arriving after cancellation, creates a mock refund request. Signed mock refund events record `PROCESSED` or `FAILED`. The legacy late-payment response retains `reviewRequired=true` and `refundIssued=false`. The application moves no real money.
 
 Offer acceptance checks a recently read Redis location and verifies its age again inside the PostgreSQL transaction after acquiring rider capacity locks. Redis and PostgreSQL do not share an atomic transaction. Availability/capacity and assignment remain protected by PostgreSQL. Location writes use a Redis-side deadline and monotonic last-seen check to reject obsolete delayed pings. Host clocks should be synchronized.
 
@@ -240,21 +258,21 @@ npm run worker
 npm --prefix frontend run dev
 ```
 
-Open the URL printed by Vite. `VITE_API_BASE_URL` defaults to `/api` and may be set to the full hosted API prefix, including `/api`. `VITE_DEV_API_ORIGIN` controls the local proxy target. `VITE_ENABLE_DEMO` defaults to false. Only Vite development builds can enable it. Never put signing keys or service credentials in Vite environment variables.
+Open the URL printed by Vite. `VITE_API_BASE_URL` defaults to `/api` and may be set to the full API prefix, including `/api`. Prefer the same origin for browser cookie refresh. An alternate same-site API origin requires explicit CORS configuration. `VITE_DEV_API_ORIGIN` controls the local proxy target. `VITE_ENABLE_DEMO` defaults to false and is available in Vite development only. Keep signing keys and service credentials in the backend environment.
 
 | Account | Workspace |
 | --- | --- |
-| Customer | Registration, order creation by known restaurant ID, map or coordinate delivery selection, paginated history, order details and payment status, cancellation while placed, authenticated live tracking and support |
-| Restaurant | Status transitions and cancellation using a known order ID. The API has no restaurant order list or restaurant-readable order details endpoint. |
-| Rider | Availability, browser location, five-second pings, incoming offers and accept/reject. Enter the rider profile ID supplied by your environment. The login contract returns the user ID only. |
-| Admin | Operator-created login. No admin dashboard or ownership bypass. |
+| Customer | Restaurant discovery, menu and cart, server-priced checkout, order history, payment and mock refund status, tracking and support |
+| Restaurant | Owned menu, incoming and paid orders, preparation estimate, READY, cancellation and history |
+| Rider | Self-profile, capacity, availability, five-second location pings, offer deadlines, assigned pickup and delivery, and delivery history |
+| Admin | Operator-created login, approved staff provisioning, aggregate operating counts and exhausted dispatch retries |
 | Demo | Separate customer, restaurant and rider tokens, real workflow and optional manual rider pings |
 
-The API's offers response contains only offer and order IDs. The rider view leaves expiration decisions to the backend, and shows assignment details only after a successful response. It has no rider load or assignment-history API to query. ETA is the backend's estimate and the map displays current reported coordinates without a route. OpenStreetMap tiles require network access and retain attribution. Session tokens are held in browser session storage for the tab. A 401 or token expiration ends the applicable session.
+The evaluator offer response contains only offer and order IDs. The rider workspace uses its self-offer endpoint to show the server deadline. OpenStreetMap tiles require network access and retain attribution. The browser keeps a short-lived access token in session storage and rotates its refresh credential through an HttpOnly cookie. Logout revokes refresh access. Issued bearer tokens remain valid until their expiration.
 
 ### Demo workflow
 
-Use an isolated backend. Set `ENABLE_EVAL_ACTORS=true` in the backend environment and restart the API. Set `VITE_ENABLE_DEMO=true` in `frontend/.env.local` and restart Vite. Open Demo Lab from the sign-in screen and provision one set of actors. Provisioning is explicit and the API enforces its own cooldown.
+Use an isolated backend. Set `ASSESSMENT_MODE=true` and `ENABLE_EVAL_ACTORS=true` in the backend environment and restart the API. Set `VITE_ENABLE_DEMO=true` in `frontend/.env.local` and restart Vite. Open Demo Lab from the sign-in screen and provision one set of actors. The API enforces a provisioning cooldown. See the [two-minute demo script](docs/DEMO_SCRIPT.md).
 
 1. Create a demo order, keeping the known demo restaurant ID and setting the total.
 2. Use the displayed order ID and your order total with the loopback-only payment helper. The helper uses the backend environment to sign the existing webhook and can be retried with the same arguments.
@@ -270,7 +288,7 @@ Use `DEMO_API_ORIGIN` for a different loopback HTTP port. Keep the server-side p
 
 ### Admin provisioning
 
-Use the CLI only with operator access to the intended database. It accepts a password of 16–72 bytes over stdin, refuses duplicate email addresses and never prints passwords. There is no public admin provisioning route. Use the same login endpoint as other roles. Admins have no customer, restaurant or rider bypass and there are no management routes in this assessment.
+Use the CLI only with operator access to the intended database. It accepts a password of 16–72 bytes over stdin and refuses duplicate email addresses. Admins sign in through the same login endpoint and can create restaurant and rider profiles from Operations. Their API access is limited to aggregate operations and explicit dispatch retries. Admin creation remains CLI-only.
 
 ```powershell
 Read-Host -MaskInput 'New admin password' | npm run --silent admin:create -- ops@example.test

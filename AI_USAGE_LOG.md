@@ -22,3 +22,7 @@ The author was asked to confirm personally written, designed, reviewed, tested o
 ## Automated evidence
 
 Codex made or proposed implementation, tests and documentation changes, ran local commands and verified the completed GitHub Actions run. Node test assertions, Vitest, OpenAPI validation, Playwright, Docker health checks, benchmark reports and GitHub Actions provide automated evidence. The [test report](docs/TEST_REPORT.md) and [submission checklist](docs/SUBMISSION_CHECKLIST.md) contain the results. The project author's separately reported external provider test is recorded as manual testing, with tool calls and answers unconfirmed. [AI support test evidence](docs/TEST_REPORT.md#ai-support-verification).
+
+## Product upgrade
+
+The author supplied the Phase 0–15 requirements, the compatibility priorities and the local-only release boundary. Codex implemented and locally reviewed the product upgrade, added regression tests and ran the verification commands. The earlier report of manual external-provider success remains attributed to the author. No additional personal verification of this upgrade is recorded. [Upgrade scope and evidence](docs/PRODUCT_UPGRADE.md).

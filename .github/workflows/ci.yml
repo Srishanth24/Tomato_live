@@ -43,11 +43,13 @@ jobs:
             package-lock.json
             frontend/package-lock.json
       - run: npm ci
+      - run: npm run lint
       - run: npm exec -- prisma validate
       - run: npm run db:generate
       - run: npm run db:deploy
       - run: npm run openapi:validate
       - run: npm test
       - run: npm --prefix frontend ci
+      - run: npm --prefix frontend run lint
       - run: npm --prefix frontend test
       - run: npm --prefix frontend run build

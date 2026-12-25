@@ -7,81 +7,148 @@ import { roleLinks } from './App';
 import { orderInput, submissionIntent } from './orderIntent';
 import { connectTracking, streamParser } from './tracking';
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
-function enveloped(data: unknown, status = 200) { return Response.json({ success: true, data }, { status }); }
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+function enveloped(data: unknown, status = 200) {
+  return Response.json({ success: true, data }, { status });
+}
 const user = { id: 'user', role: 'CUSTOMER', name: 'Taylor', email: 't@example.test' };
 
 describe('authentication and role navigation', () => {
   it('renders the login response and passes the real session shape to the app', async () => {
-    const session = { accessToken:'token', tokenType:'Bearer', user };
+    const session = { accessToken: 'token', tokenType: 'Bearer', user };
     const fetcher = vi.fn().mockResolvedValue(enveloped(session));
-    vi.stubGlobal('fetch',fetcher);
+    vi.stubGlobal('fetch', fetcher);
     const login = vi.fn();
-    render(<Auth onLogin={login}/>);
-    fireEvent.change(screen.getByLabelText('Email address'),{ target:{value:user.email} });
-    fireEvent.change(screen.getByLabelText('Password'),{ target:{value:'order-pass'} });
-    fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
+    render(<Auth onLogin={login} />);
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: user.email } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'order-pass' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => expect(login).toHaveBeenCalledWith(session));
     expect(fetcher.mock.calls[0][0]).toBe('/api/auth/login');
   });
   it('registers a customer without a role field and returns to sign in', async () => {
-    const fetcher = vi.fn().mockResolvedValue(enveloped(user,201));
-    vi.stubGlobal('fetch',fetcher);
-    render(<Auth onLogin={vi.fn()}/>);
-    fireEvent.click(screen.getByRole('button',{name:'Create an account'}));
-    fireEvent.change(screen.getByLabelText('Full name'),{target:{value:'Taylor'}});
-    fireEvent.change(screen.getByLabelText('Email address'),{target:{value:user.email}});
-    fireEvent.change(screen.getByLabelText('Password'),{target:{value:'order-pass'}});
-    fireEvent.click(screen.getByRole('button',{name:'Create account'}));
-    expect(await screen.findByText('Account created. Sign in to continue.')).toBeTruthy();
-    expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({name:'Taylor',email:user.email,password:'order-pass'});
+    const fetcher = vi.fn().mockResolvedValue(enveloped({ accepted: true }, 202));
+    vi.stubGlobal('fetch', fetcher);
+    render(<Auth onLogin={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Create an account' }));
+    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Taylor' } });
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: user.email } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'order-pass' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText('Registration received. Sign in to continue.')).toBeTruthy();
+    expect(fetcher.mock.calls[0][0]).toBe('/api/auth/signup');
+    expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({
+      name: 'Taylor',
+      email: user.email,
+      password: 'order-pass'
+    });
   });
   it('limits navigation to authenticated role features', () => {
-    expect(roleLinks('CUSTOMER').map(link=>link.label)).toEqual(['Orders','Live tracking','Support']);
-    expect(roleLinks('RESTAURANT').map(link=>link.label)).toEqual(['Kitchen workflow']);
-    expect(roleLinks('RIDER').map(link=>link.label)).toEqual(['Rider workspace']);
+    expect(roleLinks('CUSTOMER').map((link) => link.label)).toEqual(['Orders', 'Live tracking', 'Support']);
+    expect(roleLinks('RESTAURANT').map((link) => link.label)).toEqual(['Kitchen workflow']);
+    expect(roleLinks('RIDER').map((link) => link.label)).toEqual(['Rider workspace']);
   });
 });
 describe('API contracts', () => {
   it('validates the backend precision, paired coordinates and bounds', () => {
-    expect(() => orderInput('rest','0','17','78')).toThrow();
-    expect(() => orderInput('rest','1.001','17','78')).toThrow();
-    expect(() => orderInput('rest','5','','78')).toThrow();
-    expect(() => orderInput('rest','5','89','78')).toThrow();
-    expect(orderInput(' rest ','5.10','17','78')).toEqual({restaurantId:'rest',total:5.1,deliveryLatitude:17,deliveryLongitude:78});
+    expect(() => orderInput('rest', '0', '17', '78')).toThrow();
+    expect(() => orderInput('rest', '1.001', '17', '78')).toThrow();
+    expect(() => orderInput('rest', '5', '', '78')).toThrow();
+    expect(() => orderInput('rest', '5', '89', '78')).toThrow();
+    expect(orderInput(' rest ', '5.10', '17', '78')).toEqual({
+      restaurantId: 'rest',
+      total: 5.1,
+      deliveryLatitude: 17,
+      deliveryLongitude: 78
+    });
   });
   it('reuses the idempotency key when retrying an uncertain outcome', async () => {
-    const input = orderInput('rest','5','17','78');
-    const intent = submissionIntent(input,null,()=> 'one-intent');
-    const fetcher = vi.fn().mockRejectedValueOnce(new TypeError('offline')).mockResolvedValueOnce(enveloped({id:'order',status:'PLACED',total:5},200));
-    vi.stubGlobal('fetch',fetcher);
-    await expect(api.create('token',input,intent.key)).rejects.toMatchObject({code:'NETWORK_ERROR'});
-    await expect(api.create('token',input,submissionIntent(input,intent).key)).resolves.toMatchObject({id:'order',total:5});
-    expect(fetcher.mock.calls.map(call=>call[1].headers['Idempotency-Key'])).toEqual(['one-intent','one-intent']);
-    expect(submissionIntent({...input,total:6},intent,()=> 'other').key).toBe('other');
+    const input = orderInput('rest', '5', '17', '78');
+    const intent = submissionIntent(input, null, () => 'one-intent');
+    const fetcher = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockResolvedValueOnce(enveloped({ id: 'order', status: 'PLACED', total: 5 }, 200));
+    vi.stubGlobal('fetch', fetcher);
+    await expect(api.create('token', input, intent.key)).rejects.toMatchObject({ code: 'NETWORK_ERROR' });
+    await expect(api.create('token', input, submissionIntent(input, intent).key)).resolves.toMatchObject({
+      id: 'order',
+      total: 5
+    });
+    expect(fetcher.mock.calls.map((call) => call[1].headers['Idempotency-Key'])).toEqual([
+      'one-intent',
+      'one-intent'
+    ]);
+    expect(submissionIntent({ ...input, total: 6 }, intent, () => 'other').key).toBe('other');
   });
   it('rejects a late offer conflict and accepts only a confirmed assignment', async () => {
-    vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce(Response.json({error:{code:'OFFER_EXPIRED',message:'This offer has expired.'}},{status:409})).mockResolvedValueOnce(enveloped({order:{id:'order',status:'READY'},duplicate:false})));
-    await expect(api.accept('token','rider','offer1')).rejects.toMatchObject({status:409,code:'OFFER_EXPIRED'});
-    await expect(api.accept('token','rider','offer2')).resolves.toMatchObject({order:{id:'order'}});
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          Response.json(
+            { error: { code: 'OFFER_EXPIRED', message: 'This offer has expired.' } },
+            { status: 409 }
+          )
+        )
+        .mockResolvedValueOnce(enveloped({ order: { id: 'order', status: 'READY' }, duplicate: false }))
+    );
+    await expect(api.accept('token', 'rider', 'offer1')).rejects.toMatchObject({
+      status: 409,
+      code: 'OFFER_EXPIRED'
+    });
+    await expect(api.accept('token', 'rider', 'offer2')).resolves.toMatchObject({ order: { id: 'order' } });
   });
   it('preserves API error detail and rate-limit wait time', async () => {
-    vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json({error:{code:'RATE_LIMITED',message:'Too many requests.'}},{status:429,headers:{'Retry-After':'30'}})));
-    await expect(api.actors()).rejects.toMatchObject({status:429,retryAfterMs:30000,message:'Too many requests.'});
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json(
+            { error: { code: 'RATE_LIMITED', message: 'Too many requests.' } },
+            { status: 429, headers: { 'Retry-After': '30' } }
+          )
+        )
+    );
+    await expect(api.actors()).rejects.toMatchObject({
+      status: 429,
+      retryAfterMs: 30000,
+      message: 'Too many requests.'
+    });
   });
 });
 describe('tracking stream', () => {
   it('parses split CRLF, multiline payloads and heartbeats', () => {
-    const event=vi.fn(), parse=streamParser(event);
+    const event = vi.fn(),
+      parse = streamParser(event);
     parse('event: update\r\ndata: {"type":"order.snapshot",\r');
     parse('\ndata: "status":"READY"}\r\n\r\n: comment\n\ndata: {"type":"heartbeat"}\n\n');
-    expect(event.mock.calls.flat()).toEqual([{type:'order.snapshot',status:'READY'},{type:'heartbeat'}]);
+    expect(event.mock.calls.flat()).toEqual([
+      { type: 'order.snapshot', status: 'READY' },
+      { type: 'heartbeat' }
+    ]);
   });
   it('reconnects and aborts the active authenticated fetch on cleanup', async () => {
-    const fetcher=vi.fn().mockRejectedValueOnce(new Error('offline')).mockImplementationOnce((_url,init) => new Promise((_resolve,reject) => init.signal.addEventListener('abort',()=>reject(new Error('aborted')))));
-    vi.stubGlobal('fetch',fetcher);
-    const state=vi.fn(), stop=connectTracking('order','secret',{state,event:vi.fn(),error:vi.fn()},5);
-    await waitFor(()=>expect(fetcher).toHaveBeenCalledTimes(2));
+    const fetcher = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockImplementationOnce(
+        (_url, init) =>
+          new Promise((_resolve, reject) =>
+            init.signal.addEventListener('abort', () => reject(new Error('aborted')))
+          )
+      );
+    vi.stubGlobal('fetch', fetcher);
+    const state = vi.fn(),
+      stop = connectTracking('order', 'secret', { state, event: vi.fn(), error: vi.fn() }, 5);
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
     expect(state).toHaveBeenCalledWith('Reconnecting');
     expect(fetcher.mock.calls[1][1].headers.Authorization).toBe('Bearer secret');
     expect(fetcher.mock.calls[1][0]).not.toContain('secret');
@@ -89,10 +156,14 @@ describe('tracking stream', () => {
     expect(fetcher.mock.calls[1][1].signal.aborted).toBe(true);
   });
   it('does not reconnect after terminal auth rejection', async () => {
-    const fetcher=vi.fn().mockResolvedValue(Response.json({error:{code:'UNAUTHORIZED'}},{status:401}));
-    vi.stubGlobal('fetch',fetcher);
-    const error=vi.fn(), stop=connectTracking('order','invalid',{state:vi.fn(),event:vi.fn(),error},3);
-    await waitFor(()=>expect(error).toHaveBeenCalledWith(expect.any(ApiError)));
-    expect(fetcher).toHaveBeenCalledTimes(1); stop();
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(Response.json({ error: { code: 'UNAUTHORIZED' } }, { status: 401 }));
+    vi.stubGlobal('fetch', fetcher);
+    const error = vi.fn(),
+      stop = connectTracking('order', 'invalid', { state: vi.fn(), event: vi.fn(), error }, 3);
+    await waitFor(() => expect(error).toHaveBeenCalledWith(expect.any(ApiError)));
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    stop();
   });
 });

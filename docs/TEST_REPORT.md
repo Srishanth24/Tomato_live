@@ -1,5 +1,21 @@
 # Test report
 
+## Product upgrade verification
+
+The corrected product tree passed **92 backend tests**, with zero failures and zero skips in 153.377 seconds. The frontend passed **10 tests** with zero failures, and `tsc` and Vite built the production bundle. Both ESLint commands, Prisma validation and client generation, and OpenAPI 3.0 validation passed locally. The new workflow configuration has no remote run for this working tree. [Baseline CI](https://github.com/Srishanth24/Tomato_live/actions/runs/51776999719).
+
+The [previous-schema drill](../scripts/verify-upgrade-migration.js) populated original order, offer and payment rows after applying the two existing migrations, then applied all four product migrations. It checked historical totals, idempotency and provider IDs, round-one offer history, and the mock refund backfill. The backend suite also applied all six migrations to an empty database.
+
+The isolated clean copy installed both lockfiles from scratch. The browser exercised production SPA sign-in, the HttpOnly refresh-cookie rotation and logout, the existing Demo Lab lifecycle, and ordinary menu publication, Decimal checkout, kitchen preparation and rider delivery. The first new browser attempt exposed a missing accessible selector name. A later cookie assertion initially searched the root URL instead of the cookie's documented `/api/auth` scope. Both checks passed after those corrections. [Delivered synthetic menu order](screenshots/menu-order.png).
+
+The production manifest rendered successfully. The disposable stack passed **11/11 recovery checks**, including Redis and PostgreSQL outages, lost queue state, Nginx SSE, worker and API shutdown, volume persistence, and a backup restore into a separate database. Production API and web images built for `linux/arm64`. The ARM64 API image also ran bcrypt and a real Prisma PostgreSQL query under local emulation. [Recovery JSON](upgrade-verified-operations.json).
+
+The full suite initially found a worker-restart regression after performance tuning. A fresh ping from a rider marked unavailable was treated like a temporarily full fleet, allowing the fast repair path to spend the retry budget early. Dispatch now distinguishes the cases and respects the configured cooldown for unavailable riders. The original no-rider restart test and the new focused cooldown test passed in the final run.
+
+The same two-subscriber location event caused four PostgreSQL snapshot reads on an instrumented disposable copy of `72e4d19` and one on the upgraded implementation. Both subscribers received the update and a different subscribed order remained isolated. The baseline instrumentation was temporary. [Tracking regression](../tests/integration/tracking.test.js).
+
+The current provider protocol test executes both exact assessment questions with local tools and checks the resulting facts. Assignment and mock refund tool results have local coverage. The external provider evidence remains the author's earlier manual report. No new billable provider call was made. See [AI support verification](#ai-support-verification).
+
 ## Final Round 2 verification
 
 The clean-copy install used both committed lockfiles, a fresh Prisma client and an empty Compose database. OpenAPI validation, the production Compose build and startup, and the isolated browser walkthrough passed. The browser asserted that a production deep link loads the sign-in page without Demo Lab, then used Vite in development for the synthetic delivery, cancellation, payment replay, offer rejection, expiry and SSE checks. [The production recovery report](submission-operations.json) records 11 passing checks.
@@ -23,8 +39,8 @@ The project author reported a successful manual external LLM provider test after
 | Check | Recorded evidence | External manual run |
 | --- | --- | --- |
 | Provider tool calls | The local protocol test asserts `llm_tools_grounded` and inspects the verified tool results sent back to its test provider. [Support integration tests](../tests/integration/support.test.js) | The author reports provider success. The tool-calling path is unconfirmed for that run. |
-| “Where is my order?” | The exact prompt is exercised through `grounded_fallback` with owned `PLACED` status and unavailable ETA. A separate local tool test covers verified status, location and ETA using a combined tracking question. [HTTP integration tests](../tests/integration/http.test.js) · [Support integration tests](../tests/integration/support.test.js) | The response and grounding are unconfirmed. |
-| “Why is my order late?” | Local tests exercise the delay tool in the combined tracking request and verify classification evidence for preparation, stalled dispatch and rider availability. [Support integration tests](../tests/integration/support.test.js) · [Delay integration tests](../tests/integration/delay.test.js) | The response and grounding are unconfirmed. |
+| “Where is my order?” | The exact prompt is exercised through `grounded_fallback` on a placed order and through `llm_tools_grounded` against the local protocol provider, where verified status and rider coordinates support the response. [HTTP integration tests](../tests/integration/http.test.js) · [Support integration tests](../tests/integration/support.test.js) | The external response and grounding are unconfirmed. |
+| “Why is my order late?” | The exact prompt uses the local protocol delay tool. The tests cover unknown delay evidence and an overdue preparation estimate, with service-level coverage for stalled dispatch and rider availability. [Support integration tests](../tests/integration/support.test.js) · [Delay integration tests](../tests/integration/delay.test.js) | The external response and grounding are unconfirmed. |
 
 For each prompt, a redacted `POST /api/support/ask` response can establish the route taken. `data.provider: "llm_tools_grounded"` indicates that the application accepted a tool-backed plan. `grounded_fallback` indicates that it rendered directly from backend data. The returned answer and its supporting test order facts establish which details were grounded. [Support service](../src/services/supportService.js).
 

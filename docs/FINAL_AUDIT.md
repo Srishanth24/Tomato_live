@@ -1,5 +1,9 @@
 # Audit and approved remediation
 
+## Product upgrade review
+
+The product work starts at `72e4d19` and keeps the assessment controllers and response contracts alongside ordinary menu ordering. The upgrade adds transactional line-item pricing, owned role workspaces, persisted dispatch recovery and preparation, mock refund state, shared SSE snapshot reads and browser refresh sessions. The [15-finding review](PRODUCT_UPGRADE.md#findings-and-scope) records each change and the release boundaries. The earlier sections describe the submitted baseline. The [test report](TEST_REPORT.md) and [benchmark report](PERFORMANCE_REPORT.md) distinguish the newer evidence.
+
 ## Final assessment review
 
 The review started from GitHub commit `1deea0f` with a clean working tree. The priority order was Redis and tracking correctness, evaluator contract compatibility, combined deployment, then evidence and submission materials. The audited application was pushed after approval as `187f874`.

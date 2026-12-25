@@ -19,17 +19,65 @@ model User {
   history      OrderStatusHistory[]
   restaurant   Restaurant?
   rider        Rider?
+  sessions     RefreshSession[]
+}
+
+model RefreshSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  familyId  String
+  userId    String
+  expiresAt DateTime
+  rotatedAt DateTime?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId, revokedAt])
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
 }
 
 model Restaurant {
-  id        String   @id @default(cuid())
-  userId    String   @unique
+  id        String     @id @default(cuid())
+  userId    String     @unique
   name      String
   latitude  Float
   longitude Float
-  createdAt DateTime @default(now())
+  createdAt DateTime   @default(now())
   orders    Order[]
-  user      User     @relation(fields: [userId], references: [id])
+  menuItems MenuItem[]
+  user      User       @relation(fields: [userId], references: [id])
+}
+
+model MenuItem {
+  id           String      @id @default(cuid())
+  restaurantId String
+  name         String
+  description  String      @default("")
+  price        Decimal     @db.Decimal(12, 2)
+  isAvailable  Boolean     @default(true)
+  archivedAt   DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id])
+  orderItems   OrderItem[]
+
+  @@index([restaurantId, archivedAt, isAvailable])
+}
+
+model OrderItem {
+  id         String   @id @default(cuid())
+  orderId    String
+  menuItemId String
+  quantity   Int
+  name       String
+  unitPrice  Decimal  @db.Decimal(12, 2)
+  lineTotal  Decimal  @db.Decimal(12, 2)
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, menuItemId])
 }
 
 model Rider {
@@ -45,30 +93,39 @@ model Rider {
 }
 
 model Order {
-  id                String               @id @default(cuid())
-  customerId        String
-  restaurantId      String
-  riderId           String?
-  total             Decimal              @db.Decimal(12, 2)
-  deliveryLatitude  Float?
-  deliveryLongitude Float?
-  status            OrderStatus          @default(PLACED)
-  paymentStatus     PaymentStatus        @default(PENDING)
-  idempotencyKey    String
-  createdAt         DateTime             @default(now())
-  updatedAt         DateTime             @updatedAt
-  customer          User                 @relation("CustomerOrders", fields: [customerId], references: [id])
-  restaurant        Restaurant           @relation(fields: [restaurantId], references: [id])
-  rider             Rider?               @relation(fields: [riderId], references: [id])
-  history           OrderStatusHistory[]
-  payments          Payment[]
-  offers            DispatchOffer[]
-  dispatchOutbox    DispatchOutbox[]
+  id                       String               @id @default(cuid())
+  customerId               String
+  restaurantId             String
+  riderId                  String?
+  total                    Decimal              @db.Decimal(12, 2)
+  deliveryLatitude         Float?
+  deliveryLongitude        Float?
+  status                   OrderStatus          @default(PLACED)
+  paymentStatus            PaymentStatus        @default(PENDING)
+  idempotencyKey           String
+  estimatedReadyAt         DateTime?
+  dispatchRound            Int                  @default(1)
+  dispatchRoundsUsed       Int                  @default(0)
+  dispatchNextAt           DateTime?
+  dispatchExhaustedAt      DateTime?
+  dispatchExhaustionReason String?
+  createdAt                DateTime             @default(now())
+  updatedAt                DateTime             @updatedAt
+  customer                 User                 @relation("CustomerOrders", fields: [customerId], references: [id])
+  restaurant               Restaurant           @relation(fields: [restaurantId], references: [id])
+  rider                    Rider?               @relation(fields: [riderId], references: [id])
+  history                  OrderStatusHistory[]
+  payments                 Payment[]
+  mockRefund               MockRefund?
+  offers                   DispatchOffer[]
+  dispatchOutbox           DispatchOutbox[]
+  items                    OrderItem[]
 
   @@unique([customerId, idempotencyKey])
   @@index([customerId, createdAt])
   @@index([restaurantId, status, createdAt])
   @@index([riderId, status])
+  @@index([status, dispatchExhaustedAt, dispatchNextAt, id], map: "Order_dispatch_due_idx")
 }
 
 enum DispatchOfferStatus {
@@ -82,6 +139,7 @@ model DispatchOffer {
   id          String              @id @default(cuid())
   orderId     String
   riderId     String
+  round       Int                 @default(1)
   status      DispatchOfferStatus @default(PENDING)
   expiresAt   DateTime
   createdAt   DateTime            @default(now())
@@ -89,7 +147,7 @@ model DispatchOffer {
   order       Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
   rider       Rider               @relation(fields: [riderId], references: [id], onDelete: Restrict)
 
-  @@unique([orderId, riderId])
+  @@unique([orderId, riderId, round])
   @@index([riderId, status, expiresAt])
   @@index([orderId, status, expiresAt])
 }
@@ -111,12 +169,28 @@ model Payment {
   id              String        @id @default(cuid())
   orderId         String
   providerEventId String        @unique
+  eventType       String        @default("payment.succeeded")
   amount          Decimal       @db.Decimal(12, 2)
   status          PaymentStatus
   createdAt       DateTime      @default(now())
   order           Order         @relation(fields: [orderId], references: [id])
 
   @@index([orderId, createdAt])
+}
+
+enum MockRefundStatus {
+  REQUESTED
+  PROCESSED
+  FAILED
+}
+
+model MockRefund {
+  orderId     String           @id
+  amount      Decimal          @db.Decimal(12, 2)
+  status      MockRefundStatus @default(REQUESTED)
+  requestedAt DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  order       Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
 }
 
 model OrderStatusHistory {
