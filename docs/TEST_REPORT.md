@@ -1,10 +1,22 @@
 # Test report
 
-## Assignment submission verification
+## Final Round 2 verification
+
+The clean-copy install used both committed lockfiles, a fresh Prisma client and an empty Compose database. OpenAPI validation, the production Compose build and startup, and the isolated browser walkthrough passed. The browser asserted that a production deep link loads the sign-in page without Demo Lab, then used Vite in development for the synthetic delivery, cancellation, payment replay, offer rejection, expiry and SSE checks. [The production recovery report](submission-operations.json) records 11 passing checks.
+
+The final backend suite passed **68/68 twice**, with zero failed and zero skipped in both runs. Runtime was 149.926 and 150.248 seconds. The frontend suite passed **10/10** with zero failures or skips, and the production build passed. The final clean browser repeat additionally verified actual production-frontend registration, incorrect credentials, login, session reload and sign-out. A synthetic external model probe returned HTTP 429 `credit_balance_exhausted`. Existing local provider tests cover owned tool facts, malformed results, timeouts and fallback.
+
+Initial verification runs exposed an unavailable local Docker/Redis service and a Windows Prisma binary locked by existing processes. Docker was started, Prisma clients were generated in a fresh dependency tree and the smoke tests were repeated. The first expanded backend suite also showed that the new actor test shared another suite's loopback rate-limit key. The test now uses its own simulated client address behind a trusted local proxy. The production limiter remains enabled.
+
+Use `npm run openapi:validate`, `npm test`, `npm --prefix frontend test`, `npm --prefix frontend run build`, `npm --prefix frontend run smoke` and `node scripts/verify-operations.js` to reproduce. The browser and recovery scripts own their Compose projects. The backend suite requires PostgreSQL with database-creation rights and reachable Redis, and owns only its temporary database and namespace.
+
+Five production configuration probes passed. Ordinary production accepted private settings, rejected the test webhook secret and the actor hook outside assessment mode, and rejected a placeholder database password. Isolated assessment mode accepted the required test secret and actor hook together. The CI YAML parsed locally with both triggers, PostgreSQL/Redis services and required checks present. A remote Actions run remains pending.
+
+## Earlier assignment submission verification
 
 A clean temporary copy built from the Git submission candidates, with no local environment files or installed dependencies, passed fresh backend and frontend `npm ci`, the frontend production build and the documented isolated browser walkthrough. The browser checked the three demo roles, signed payment and replay, delivery, cancellation, offer rejection and expiry, SSE, support fallback and mobile navigation.
 
-The latest full regression runs passed 62 backend tests and 10 frontend tests. Both lockfiles and the environment templates are included. Raw local test logs were removed after verification. The summary JSON and load evidence remain in this directory.
+Those regression runs passed 62 backend tests and 10 frontend tests. Both lockfiles and the environment templates were included. Raw local test logs were removed after verification. The summary JSON and load evidence remain in this directory.
 
 ## Approved remediation evidence
 

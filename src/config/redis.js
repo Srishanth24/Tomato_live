@@ -4,7 +4,7 @@ import { AppError } from '../errors/AppError.js';
 
 export const redis = new Redis(env.REDIS_URL, { lazyConnect: true, maxRetriesPerRequest: null, enableReadyCheck: true });
 const httpClient = new Redis(env.REDIS_URL, { lazyConnect: false, maxRetriesPerRequest: 1,
-  enableReadyCheck: true, enableOfflineQueue: false, commandTimeout: 1500, connectTimeout: 1500 });
+  enableReadyCheck: true, enableOfflineQueue: false, autoResendUnfulfilledCommands: false, commandTimeout: 1500, connectTimeout: 1500 });
 let readyPromise;
 async function httpReady() {
   if (httpClient.status === 'ready') return;
@@ -25,9 +25,17 @@ async function httpReady() {
 export const httpRedis = new Proxy(httpClient, {
   get(target, property) {
     if (['pipeline', 'multi'].includes(property)) return (...args) => {
-      const pipeline = target.pipeline(...args);
+      const pipeline = target[property](...args);
       const exec = pipeline.exec.bind(pipeline);
-      pipeline.exec = async () => { await httpReady(); return exec(); };
+      pipeline.exec = async () => {
+        try {
+          await httpReady();
+          const results = await exec();
+          const failed = results?.find(([error]) => error);
+          if (failed) throw failed[0];
+          return results;
+        } catch { throw new AppError(503, 'REDIS_UNAVAILABLE', 'A required Redis operation is unavailable.'); }
+      };
       return pipeline;
     };
     if (['get', 'set', 'ping', 'eval', 'geosearch', 'geopos', 'mget', 'publish', 'zrem', 'del', 'geoadd', 'zscan'].includes(property)) {

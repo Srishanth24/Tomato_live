@@ -21,6 +21,9 @@ const schema = z.object({
   OPENAI_BASE_URL: z.string().url().default('https://api.openai.com/v1'),
   OPENAI_TIMEOUT_MS: z.coerce.number().int().min(100).max(60000).default(12000),
   ENABLE_EVAL_ACTORS: z.enum(['true', 'false']).default('false').transform(v => v === 'true'),
+  ASSESSMENT_MODE: z.enum(['true', 'false']).default('false').transform(v => v === 'true'),
+  RATE_LIMIT_EVAL_MAX: z.coerce.number().int().min(1).max(10).default(3),
+  RATE_LIMIT_EVAL_WINDOW_SECONDS: z.coerce.number().int().min(60).max(3600).default(300),
   RATE_LIMIT_LOGIN_MAX: z.coerce.number().int().positive().default(30),
   RATE_LIMIT_REGISTER_MAX: z.coerce.number().int().positive().default(10),
   RATE_LIMIT_LOCATION_MAX: z.coerce.number().int().positive().default(15),
@@ -45,6 +48,13 @@ export const env = parsed.data;
 if (!['postgres:', 'postgresql:'].includes(new URL(env.DATABASE_URL).protocol)) throw new Error('DATABASE_URL must use PostgreSQL.');
 if (!['redis:', 'rediss:'].includes(new URL(env.REDIS_URL).protocol)) throw new Error('REDIS_URL must use Redis.');
 if (env.NODE_ENV === 'production' && /^(CHANGE_ME|replace_with)/i.test(env.JWT_SECRET)) throw new Error('Set a private JWT_SECRET for production.');
+if (env.NODE_ENV === 'production') {
+  if (env.ENABLE_EVAL_ACTORS && !env.ASSESSMENT_MODE) throw new Error('Production actor provisioning requires isolated ASSESSMENT_MODE.');
+  if ((!env.ASSESSMENT_MODE && env.PAYMENT_WEBHOOK_SECRET.length < 32) || /^(CHANGE_ME|replace_with)/i.test(env.PAYMENT_WEBHOOK_SECRET)) throw new Error('Set a private payment webhook secret for production.');
+  for (const [name, url] of [['DATABASE_URL', env.DATABASE_URL], ['REDIS_URL', env.REDIS_URL]]) {
+    if (/^(CHANGE_ME|replace_with)$/i.test(decodeURIComponent(new URL(url).password))) throw new Error('Replace the placeholder password in ' + name + '.');
+  }
+}
 export const corsOrigins = env.CORS_ORIGINS.split(',').map(value => value.trim()).filter(Boolean).map(value => {
   const url = new URL(value);
   if (!['http:', 'https:'].includes(url.protocol) || url.origin !== value) throw new Error('CORS_ORIGINS must contain comma-separated HTTP(S) origins.');

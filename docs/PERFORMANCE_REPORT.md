@@ -1,5 +1,27 @@
 # Performance evidence
 
+## Final submission measurements
+
+| Scenario | Created / Paid / READY / Assigned / Delivered | Unassigned | Duplicates / Capacity / Request failures / Failed jobs | Dispatch p50 / p95 / p99 (ms) | Retries |
+| --- | --- | ---: | --- | --- | ---: |
+| G2 | 200 / 200 / 200 / 200 / not measured | 0 | 0 / 0 / 0 / 0 | 3287 / 4908 / 5490 | 740 |
+| Evaluator | 300 / 300 / 300 / 300 / 300 | 0 | 0 / 0 / 0 / 0 | 722 / 1174 / 1238 | 335 |
+| Two-worker contention | 300 / 300 / 300 / 300 / 300 | 0 | 0 / 0 / 0 / 0 | 3304 / 32572 / 33561 | 1250 |
+| Sustained with SSE | 300 / 300 / 300 / 300 / 300 | 0 | 0 / 0 / 0 / 0 | 678 / 1123 / 1190 | 14 |
+
+These measurements use the final application logic and unchanged scenario sizes. Some local checks overlapped on the same host, so latency readings should not be treated as dedicated-host capacity. The 300-order runs include an explicit late-offer 409 probe and count it separately from unexpected failures. G2 stops at assignment and does not measure delivery. JSON summaries and resource samples are named submission-*.json.
+
+The sustained run lasted 929.442 seconds, served 103,207 requests and recorded 475 transport chunks across ten SSE connections. Response-header latency measured 19.28 / 44.19 / 62.34 ms at p50 / p95 / p99. The final queue had zero waiting, active, delayed or failed jobs. Each run had zero unassigned orders, so there were no unassigned reasons.
+
+| Scenario | Resource samples | Mean API CPU (logical cores) | Peak API RSS (MiB) | Peak PostgreSQL connections |
+| --- | ---: | ---: | ---: | ---: |
+| G2 | 2 | 1.65 | 231 | 20 |
+| Evaluator | 30 | 0.42 | 218 | 18 |
+| Two-worker contention | 16 | 0.47 | 255 | 30 |
+| Sustained with SSE | 186 | 0.31 | 217 | 15 |
+
+Mean CPU uses the change in process CPU time between the first and last sample divided by elapsed wall time. RSS and connection counts are sampled maxima. The G2 CPU estimate covers one short interval. These figures cover the API process and database connections only.
+
 ## Approved remediation runs
 
 The historical measurements below are retained. New JSON reports use the remediation- prefix.
@@ -37,9 +59,9 @@ These are prior local results, not new measurements or production capacity guara
 
 P2034 is Prisma's transaction conflict/deadlock category. Serializable operations can conflict despite unrelated order IDs because PostgreSQL predicate-read locks can cover index/page/relation ranges. Existing code and aggregate counts do not prove which PostgreSQL dependency caused every retry. Obtain SQLSTATE, PostgreSQL transaction/lock diagnostics and query plans in an isolated instrumented run before changing isolation or indexes. Do not label every P2034 as a confirmed deadlock.
 
-## Unexecuted scenarios
+## Outstanding measurements
 
-The 300-READY burst with multiple workers and expiration contention, 15-minute sustained traffic with SSE, and overload/recovery ramp remain unexecuted. Existing simulators do not collect all requested resource metrics. Their instrumentation and isolated production-equivalent harness need implementation before results can be claimed.
+A controlled overload/recovery ramp and continuous worker CPU, Redis memory and queue backlog measurements remain outstanding. The local burst and sustained runs provide the coverage described in this report.
 
 ## Final completed runs
 

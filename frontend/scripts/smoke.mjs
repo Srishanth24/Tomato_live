@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { randomBytes, createHash, createHmac } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -19,9 +19,9 @@ async function freePort() {
 }
 const apiPort = await freePort(), uiPort = await freePort();
 const origin = 'http://127.0.0.1:' + apiPort, ui = 'http://127.0.0.1:' + uiPort;
-const env = { ...process.env, HTTP_PORT:String(apiPort), POSTGRES_USER:'tomato', POSTGRES_DB:'tomato_live', POSTGRES_PASSWORD:password,
+const env = { ...process.env, HTTP_BIND_ADDRESS:'127.0.0.1', HTTP_PORT:String(apiPort), POSTGRES_USER:'tomato', POSTGRES_DB:'tomato_live', POSTGRES_PASSWORD:password,
   DATABASE_URL:'postgresql://tomato:'+password+'@postgres:5432/tomato_live', REDIS_PASSWORD:password, REDIS_URL:'redis://:'+password+'@redis:6379',
-  JWT_SECRET:randomBytes(48).toString('hex'), PAYMENT_WEBHOOK_SECRET:randomBytes(32).toString('hex'), ENABLE_EVAL_ACTORS:'true',
+  JWT_SECRET:randomBytes(48).toString('hex'), PAYMENT_WEBHOOK_SECRET:randomBytes(32).toString('hex'), ENABLE_EVAL_ACTORS:'true', ASSESSMENT_MODE:'true', RATE_LIMIT_EVAL_MAX:'1',
   PROXY_IP:'172.30.'+octet+'.10', TRUST_PROXY:'172.30.'+octet+'.10', APP_SUBNET:'172.30.'+octet+'.0/24',
   OPENAI_API_KEY:'', DEMO_API_ORIGIN:origin, VITE_DEV_API_ORIGIN:origin, VITE_API_BASE_URL:'/api', VITE_ENABLE_DEMO:'true', NODE_ENV:'development' };
 const compose = ['compose','--env-file','.env.production.example','-f','compose.production.yml','-p',project];
@@ -51,7 +51,12 @@ try {
   const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
   const faults = [];
   page.on('pageerror',error=>faults.push(error.message));
-  await page.goto(ui);
+  const screenshots = process.env.SMOKE_SCREENSHOTS;
+  if (screenshots) mkdirSync(screenshots,{ recursive: true });
+  await page.goto(origin + '/demo');
+  await page.getByRole('heading',{name:'Welcome back.'}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Open Demo Lab'}).count(),0);
+  if (screenshots) await page.screenshot({ path:resolve(screenshots,'sign-in.png') });
   await page.getByRole('button',{name:'Create an account',exact:true}).click();
   await page.getByLabel('Full name').fill('Smoke Customer');
   const email='smoke-'+project+'@example.test';
@@ -60,11 +65,17 @@ try {
   await page.getByRole('button',{name:'Create account',exact:true}).click();
   await page.getByText('Account created. Sign in to continue.').waitFor();
   await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password',{exact:true}).fill('Incorrect-test-password');
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await page.getByRole('alert').getByText('Email or password is incorrect.').waitFor();
   await page.getByLabel('Password',{exact:true}).fill('Local-smoke-pass-123');
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await page.getByRole('heading',{name:'Orders',exact:true}).waitFor();
   await page.getByText('No orders yet').waitFor();
+  await page.reload();
+  await page.getByRole('heading',{name:'Orders',exact:true}).waitFor();
   await page.getByRole('button',{name:'Sign out'}).click();
+  await page.goto(ui);
   await page.getByRole('button',{name:'Open Demo Lab'}).click();
   await page.getByRole('button',{name:'Provision actors'}).click();
   await page.getByLabel('Order total').waitFor();
@@ -113,6 +124,7 @@ try {
   await page.getByRole('button',{name:'Accept',exact:true}).click({timeout:35000});
   await page.getByText('Assignment confirmed by the API.').waitFor();
   await page.getByText('Rider position',{exact:false}).waitFor();
+  if (screenshots) await page.screenshot({ path:resolve(screenshots,'tracking.png'),fullPage:true });
   await page.getByRole('button',{name:'Restaurant',exact:true}).click();
   await page.getByRole('button',{name:'Confirm pickup'}).click();
   await page.getByRole('button',{name:'Confirm delivery'}).click();

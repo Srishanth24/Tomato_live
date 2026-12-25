@@ -12,7 +12,7 @@ await new Promise(resolve => portServer.close(resolve));
 const environment = { ...process.env, POSTGRES_PASSWORD: password, POSTGRES_USER: 'tomato', POSTGRES_DB: 'tomato_live',
   REDIS_PASSWORD: password, JWT_SECRET: randomBytes(48).toString('hex'),
   DATABASE_URL: `postgresql://tomato:${password}@postgres:5432/tomato_live`, REDIS_URL: `redis://:${password}@redis:6379`,
-  PAYMENT_WEBHOOK_SECRET: 'whsec_aiopen_r2_test', ENABLE_EVAL_ACTORS: 'true', HTTP_PORT: String(port),
+  PAYMENT_WEBHOOK_SECRET: 'whsec_aiopen_r2_test', ENABLE_EVAL_ACTORS: 'true', ASSESSMENT_MODE: 'true', HTTP_PORT: String(port),
   APP_SUBNET: `172.30.${subnetOctet}.0/24`, PROXY_IP: `172.30.${subnetOctet}.10`, TRUST_PROXY: `172.30.${subnetOctet}.10`,
   REDIS_NAMESPACE: 'tomato-live', METRICS_TOKEN: randomBytes(32).toString('hex') };
 const compose = ['compose', '--env-file', '.env.production.example', '-f', 'compose.production.yml', '-p', project];
@@ -134,9 +134,9 @@ try {
   results.push({ test: 'operations', passed: false, error: error.message });
   process.exitCode = 1;
 } finally {
-  writeFileSync('docs/remediation-operations.json', JSON.stringify(results, null, 2) + '\n');
+  writeFileSync(process.env.OPERATIONS_REPORT_PATH || 'docs/remediation-operations.json', JSON.stringify(results, null, 2) + '\n');
   console.log(JSON.stringify(results, null, 2));
   await docker('down', '--volumes', '--remove-orphans');
-  try { await run('docker', ['image', 'rm', project + '-api', project + '-worker', project + '-migrate']); }
+  try { await run('docker', ['image', 'rm', project + '-api', project + '-worker', project + '-migrate', project + '-proxy']); }
   catch { console.error('Temporary image tags could not all be removed.'); }
 }

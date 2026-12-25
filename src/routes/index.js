@@ -25,5 +25,7 @@ router.get('/riders/:id/offers', authenticate, allowRoles('RIDER'), getOffers);
 router.post('/riders/:id/offers/:offerId/accept', authenticate, allowRoles('RIDER'), acceptOffer);
 router.post('/riders/:id/offers/:offerId/reject', authenticate, allowRoles('RIDER'), rejectOffer);
 router.post('/support/ask', authenticate, allowRoles('CUSTOMER'), rateLimit({ name: 'support', max: env.RATE_LIMIT_SUPPORT_MAX, windowMs: 60_000, key: req => req.user.id }), askSupport);
-router.post('/eval/actors', evalActorsGate, rateLimit({ name: 'eval-actors', max: 1, windowMs: 5 * 60_000 }), createActors);
+router.post('/eval/actors', evalActorsGate, rateLimit({
+  name: 'eval-actors', max: env.RATE_LIMIT_EVAL_MAX, windowMs: env.RATE_LIMIT_EVAL_WINDOW_SECONDS * 1000
+}), createActors);
 export default router;

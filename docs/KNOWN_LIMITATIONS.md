@@ -1,5 +1,7 @@
 # Remaining limitations after approved remediation
 
+The latest assessment revision integrates the frontend in production Nginx and documents external TLS, monitoring and recovery through January 31, 2027. An actual public URL, certificate, external alerts and measured uptime are pending. The new GitHub workflow has only been prepared locally. Admin identities can sign in, but no management endpoints or role bypass are implemented.
+
 - External LLM service success is unverified. The configured provider returned HTTP 429 credit_balance_exhausted. Local protocol tests cover tool invocation, ownership, grounded payment facts and fallback.
 - Four High package entries remain in the Prisma CLI build/migration dependency tree. The latest published compatible 6.x release checked was 6.19.3. Known affected packages are absent from the tested runtime image. A general OS/container CVE scan has not been performed.
 - OpenAPI has improved order, health, pagination and error contracts, but exhaustive schemas for every complex response and automated full contract comparison remain incomplete.
@@ -15,6 +17,6 @@
 - The full per-endpoint negative-case cross-product and hard-kill interleavings for every active database transaction remain unverified.
 - Local performance workloads share host hardware. Header latency is measured separately from response-body completion, and SSE chunk count is not event count.
 - Public TLS, production ingress and live cloud deployment remain unverified.
-- The submission check scanned candidate files and the two existing local commits for the configured secret values and common key formats. A limited scan cannot detect every credential format.
+- The submission check scanned Git candidates and all three commits available in local refs and reflogs for configured private values and common key formats. Credential formats outside those checks remain possible.
 
 See FINAL_AUDIT.md for per-finding status and the other reports for actual evidence. No complete production-readiness claim follows from local test success.

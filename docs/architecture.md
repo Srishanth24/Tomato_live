@@ -1,10 +1,12 @@
-# Architecture
+# Architecture implementation notes
+
+The [root architecture document](../ARCHITECTURE.md) contains the system, database and workflow diagrams.
 
 Express controllers own HTTP parsing and response formatting. Zod schemas validate every request payload. Services hold authentication, idempotency, transition and payment rules. Repositories isolate the basic user and order queries; the services use Prisma transactions directly for operations whose atomic boundaries matter.
 
 ## Idempotent order creation
 
-`Order` has a unique `(customerId, idempotencyKey)` constraint, so keys are scoped to the authenticated customer and concurrent inserts cannot create two orders. A retry compares the normalized restaurant ID and two decimal place total. Matching requests return the existing order; changed payloads return 409. The unique constraint is the final concurrency guard after the initial lookup. The authenticated token supplies the customer ID.
+`Order` has a unique `(customerId, idempotencyKey)` constraint, so keys are scoped to the authenticated customer and concurrent inserts cannot create two orders. A retry compares the restaurant ID, two-decimal total and optional delivery coordinates. Matching requests return the existing order and changed payloads return 409. The unique constraint is the final concurrency guard after the initial lookup. The authenticated token supplies the customer ID.
 
 ## State transitions
 
@@ -28,7 +30,7 @@ Acceptance locks the order first and rider second in a READ COMMITTED transactio
 
 Location pings update Redis GEO and a short lived last-seen key; they do not write rider coordinates to PostgreSQL or alter availability. Dispatch checks the real last-seen timestamp and excludes riders older than 60 seconds even if their GEO member remains. Availability changes are stored in PostgreSQL and remove the rider from GEO when set false.
 
-The SSE endpoint verifies customer ownership before subscribing to an order-specific Redis channel. It sends an initial status/location snapshot and ETA, then status and rider-location events, with a heartbeat every 25 seconds. Disconnects close the subscriber. ETA uses Haversine straight-line distance and configurable average speed and overhead. It is an estimate, not a navigation-provider route prediction. Delivery coordinates are optional on order creation; ETA to the customer is null if unavailable.
+The SSE endpoint verifies customer ownership before subscribing to an order-specific Redis channel. It sends an initial status/location snapshot and ETA, then status and rider-location events, with a heartbeat every 25 seconds. Each notification is checked against the current PostgreSQL state. A disconnect or JWT expiry removes the subscription, and the process shares one Redis subscriber until the last channel closes. ETA uses Haversine straight-line distance and configurable average speed and overhead. Delivery coordinates are optional on order creation. ETA to the customer is null if unavailable.
 
 ## Worker operation
 

@@ -1,6 +1,22 @@
 # Audit and approved remediation
 
-## Current remediation results
+## Final assessment review
+
+The review started from GitHub commit `1deea0f` with a clean working tree. The priority order was Redis and tracking correctness, evaluator contract compatibility, combined deployment, then evidence and submission materials. No remote changes were made.
+
+| Finding | Severity | Root cause | Change and verification |
+| --- | --- | --- | --- |
+| Redis cleanup could execute as a pipeline | Medium | The HTTP Redis wrapper called `pipeline()` for both batch methods. | `src/config/redis.js` preserves the selected command constructor and checks transaction errors. A WATCH conflict regression distinguishes MULTI from a plain batch. |
+| Delayed location/status notifications bypassed terminal-state masking | High | Tracking read the current snapshot for ETA but then forwarded the original event coordinates and status. | `trackingService.js` refreshes owned order state, verifies the rider, suppresses terminal location events and sends authoritative status. Cross-process tests inject delayed data after delivery and cancellation. |
+| A stream could outlive its JWT | Medium | Signature and expiry were checked only at subscription. | Auth middleware passes verified expiry and the tracking service closes and detaches at the deadline. Regression verifies streamed snapshot, timeout and denied reconnect. |
+| Repeat evaluator provisioning had a hard-coded long throttle | Medium | Submissions behind one IP shared a one-per-five-minute bucket. | Env validation and bounded rate configuration permit repeat allocation. Production assessment requires explicit isolation opt-in. Exact 100-rider schema and throttle integration regression added. |
+| OpenAPI omitted response shapes and had invalid 3.0 numeric syntax | Medium | Runtime validators and inline contract had diverged. | `src/config/openapi.js` uses current Zod request input schemas and documents actual envelopes. `npm run openapi:validate` and CI validate the spec. |
+| No admin operator provisioning | Medium | ADMIN JWT support existed without a route or CLI to create an admin. | `scripts/create-admin.js` reads a private password on stdin, bcrypt-hashes it and creates a new account. Tests verify an ADMIN login and no role bypass or promotion. |
+| Compose served only the API and local data ports bound on all interfaces | Medium | Nginx lacked frontend assets and SPA fallback. Local service mappings omitted the host bind. | Docker builds the React bundle into Nginx. API, docs, health and SSE remain proxied. Local PostgreSQL/Redis and the production proxy default to loopback. Clean-copy browser and recovery passed. |
+
+The package audit returned four high entries confined to the Prisma CLI tree, with 6.19.3 still the latest 6.x release checked. Frontend audit reported zero. The runtime artifact excluded the affected CLI packages in the recovery test. The configured provider returned 429 `credit_balance_exhausted`. No live-provider success, public deployment or remote CI execution is claimed.
+
+## Earlier remediation results
 
 Final verification passed 62/62 tests twice consecutively with zero failures/skips. The final disposable production harness passed 11 checks. See remediation-tests.json and remediation-operations.json for actual results.
 

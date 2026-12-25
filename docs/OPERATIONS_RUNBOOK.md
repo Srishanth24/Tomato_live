@@ -1,5 +1,19 @@
 # Operations runbook
 
+## HTTPS and availability through January 31, 2027
+
+The submission has no verified public endpoint. The local stack binds Nginx to `127.0.0.1:8080` by default. On a host you control, assign DNS to that host, configure your existing HTTPS proxy with a trusted certificate and forward to the loopback port. Open only 80/443 at the firewall for public traffic. Leave API, PostgreSQL and Redis unpublished. For the public evaluation host, use a separate synthetic database and the documented assessment flags. Keep those flags disabled in ordinary production.
+
+At the external TLS proxy, set the upstream to `http://127.0.0.1:8080`, use HTTP/1.1, disable response buffering and compression for `/api/orders/*/track`, and use a read timeout of at least 60 seconds. Overwrite inbound forwarded headers at the external edge and append from trusted hops only. In `TRUST_PROXY`, include only the known proxy hop IPs for the actual topology. Verify the forwarded client address from a real external client before enabling the actor hook or relying on IP rate limits.
+
+Validate certificate issuance and automatic renewal on the chosen host. Check HTTPS for `/`, a React deep link, `/docs/` and `/health/ready`. On the isolated assessment host, verify the exact actor, order, payment, offer and SSE contracts with synthetic records. Keep secrets in the ignored production environment or secret manager. Never log bearer tokens.
+
+Start with `docker compose --env-file .env.production -f compose.production.yml up -d --build --wait`. API, worker, Nginx, Redis and PostgreSQL have health checks, persistent data services have named volumes, and restart policies recover process exits. Compose health status alone does not restart an unhealthy process. The migration job must finish successfully before starting API or worker.
+
+Configure an independent uptime probe for the HTTPS root and `/health/ready` every minute, notify the owner after three consecutive failures, and retain outage history until the end of January 31, 2027. Add certificate-expiry alerts and monitor host disk, Redis memory, request latency, queue lag and worker reconciliation health. Review the dashboard and backup age daily during assessment. Run a synthetic delivery manually after configuration changes rather than continuously provisioning accounts.
+
+On an alert, check Compose status and bounded logs for `proxy api worker postgres redis migrate`. Identify dependency failures before restarting services. Restart only the affected service and recheck readiness and a synthetic workflow. Preserve both data volumes. Use the restore drill below if PostgreSQL data is unavailable. Record the outage and recovery in your monitoring system. A single Compose host is a single point of failure, so continuous availability through the deadline requires an active host, monitoring and an operator.
+
 Use an isolated stack for drills. The command below creates a unique Compose project with random temporary credentials, applies migrations, interrupts only its services, tests backup/restore and removes only its own volumes.
 
 ```powershell

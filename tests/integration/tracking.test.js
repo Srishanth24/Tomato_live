@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { prisma } from '../../src/config/prisma.js';
 import { redis, orderChannel, closeRedis } from '../../src/config/redis.js';
 import { createFixture } from '../setup/fixtures.js';
+import jwt from 'jsonwebtoken';
+import { env } from '../../src/config/env.js';
 
 let fixture, first, second, order;
 const children = [];
@@ -77,6 +79,43 @@ test('independent APIs deliver location and status over Redis and release subscr
     await reader.cancel().catch(() => {});
     await waitFor(async () => Number((await redis.pubsub('NUMSUB', orderChannel(order.id)))[1]) === 0);
   } finally { clearTimeout(timer); controller.abort(); }
+});
+test('delayed location and old status events cannot expose coordinates or regress a terminal order', async () => {
+  for (const terminal of ['DELIVERED', 'CANCELLED']) {
+    const row = await fixture.order({ status: 'READY', riderId: fixture.rider.id });
+    const path = first + '/api/orders/' + row.id + '/track';
+    const headers = { Authorization: 'Bearer ' + fixture.customer.token };
+    const response = await fetch(path, { headers, signal: AbortSignal.timeout(8000) });
+    assert.equal(response.status, 200);
+    const reader = response.body.getReader();
+    try {
+      const initial = await reader.read();
+      assert.match(new TextDecoder().decode(initial.value), /order\.snapshot/);
+      await prisma.order.update({ where: { id: row.id }, data: { status: terminal } });
+      await redis.publish(orderChannel(row.id), JSON.stringify({ type: 'rider.location', rider_id: fixture.rider.id, latitude: 1.23456, longitude: 2.34567 }));
+      await redis.publish(orderChannel(row.id), JSON.stringify({ type: 'order.status', status: 'READY' }));
+      let text = '';
+      while (!text.includes('order.status')) {
+        const chunk = await reader.read();
+        assert.equal(chunk.done, false);
+        text += new TextDecoder().decode(chunk.value);
+      }
+      assert.match(text, new RegExp('"status":"' + terminal + '"'));
+      assert.match(text, /"latitude":null/);
+      assert.doesNotMatch(text, /1\.23456|"status":"READY"|rider\.location/);
+    } finally { await reader.cancel(); }
+    await waitFor(async () => Number((await redis.pubsub('NUMSUB', orderChannel(row.id)))[1]) === 0);
+  }
+});
+test('existing streams close at JWT expiry and expired reconnect gets 401', async () => {
+  const token = jwt.sign({ role: 'CUSTOMER' }, env.JWT_SECRET, { issuer: 'tomato-live', subject: fixture.customer.id, expiresIn: 3 });
+  const headers = { Authorization: 'Bearer ' + token };
+  const url = first + '/api/orders/' + order.id + '/track';
+  const stream = await fetch(url, { headers, signal: AbortSignal.timeout(8000) });
+  assert.equal(stream.status, 200);
+  assert.match(await stream.text(), /order\.snapshot/);
+  assert.equal((await fetch(url, { headers })).status, 401);
+  await waitFor(async () => Number((await redis.pubsub('NUMSUB', orderChannel(order.id)))[1]) === 0);
 });
 after(async () => {
   for (const child of children) await stopApi(child);

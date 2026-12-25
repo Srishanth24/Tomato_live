@@ -1,5 +1,9 @@
 # Requirement traceability
 
+## Final assessment additions
+
+The root [architecture](../ARCHITECTURE.md), [AI usage log](../AI_USAGE_LOG.md) and [checklist](SUBMISSION_CHECKLIST.md) are the submission entry points. The final regression adds tests for Redis MULTI semantics, repeat actor provisioning and exact hook keys, admin authorization, contract validation, terminal event privacy and SSE JWT expiry. The production Nginx image serves both React and the existing API. The clean-copy browser and operations tests use synthetic data and disposable services. Results in the final sections of the test and performance reports supersede the earlier baselines below.
+
 ## Approved remediation update
 
 The Phase A matrix below is historical. FINAL_AUDIT.md contains the current per-finding status and supersedes its original gaps.

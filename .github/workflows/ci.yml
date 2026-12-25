@@ -1,0 +1,53 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tomato_ci
+          POSTGRES_PASSWORD: tomato_ci_disposable
+          POSTGRES_DB: tomato_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tomato_ci -d tomato_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://tomato_ci:tomato_ci_disposable@localhost:5432/tomato_ci
+      REDIS_URL: redis://127.0.0.1:6379
+      JWT_SECRET: disposable-ci-secret-with-at-least-32-characters
+      PAYMENT_WEBHOOK_SECRET: whsec_aiopen_r2_test
+      OPENAI_API_KEY: ""
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - run: npm ci
+      - run: npm exec -- prisma validate
+      - run: npm run db:generate
+      - run: npm run db:deploy
+      - run: npm run openapi:validate
+      - run: npm test
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend test
+      - run: npm --prefix frontend run build

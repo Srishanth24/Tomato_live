@@ -1,0 +1,47 @@
+[
+  {
+    "test": "fresh-production-startup",
+    "passed": true
+  },
+  {
+    "test": "swagger-and-proxy-json-413",
+    "passed": true
+  },
+  {
+    "test": "redis-outage-readiness-503",
+    "passed": true
+  },
+  {
+    "test": "paused-redis-rejects-obsolete-location-write",
+    "passed": true
+  },
+  {
+    "test": "lost-redis-state-and-worker-restart-assignment",
+    "passed": true
+  },
+  {
+    "test": "nginx-live-sse",
+    "passed": true
+  },
+  {
+    "test": "postgres-outage-and-reconnect",
+    "passed": true
+  },
+  {
+    "test": "container-restart-persistence",
+    "passed": true
+  },
+  {
+    "test": "api-shutdown-closes-active-sse",
+    "passed": true
+  },
+  {
+    "test": "pg-dump-restore-separate-database",
+    "passed": true,
+    "orders": 1
+  },
+  {
+    "test": "runtime-cli-advisory-packages-absent",
+    "passed": true
+  }
+]

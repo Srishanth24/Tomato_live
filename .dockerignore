@@ -11,4 +11,7 @@ docs
 *.key
 *.dump
 *.backup
-frontend/
+frontend/node_modules/
+frontend/dist/
+frontend/.env*
+frontend/scripts/

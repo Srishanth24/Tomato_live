@@ -13,7 +13,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "openapi:validate": "node scripts/validate-openapi.js",
+    "admin:create": "node scripts/create-admin.js"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
@@ -29,6 +31,7 @@
     "zod": "^4.1.12"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
     "prisma": "^6.19.0",
     "supertest": "^7.1.4"
   },

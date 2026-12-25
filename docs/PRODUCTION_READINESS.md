@@ -1,5 +1,13 @@
 # Production readiness review
 
+## Final submission deployment
+
+The production Compose proxy now builds and serves the React bundle, returns SPA HTML for deep links, and forwards API, Swagger, readiness, metrics and unbuffered SSE. API, worker, PostgreSQL and Redis are private Docker services. Only Nginx publishes a port, loopback by default. Local dependency ports also bind to loopback. The rendered configuration was checked for service health, restart policies, named data volumes and bindings.
+
+The clean-copy browser verified the production sign-in page and that Demo Lab is unavailable in production. The 11-check disposable recovery harness passed on the combined stack. No host or HTTPS certificate was provisioned. The [runbook](OPERATIONS_RUNBOOK.md#https-and-availability-through-january-31-2027) explains HTTPS and ongoing monitoring through the competition deadline. Availability through January 31, 2027 is pending a public host and monitored uptime.
+
+The final local soak delivered all 300 orders under fifteen minutes of paced creation with ten SSE clients and 103,207 requests. All 186 resource samples were collected. Peak API RSS was 217 MiB and peak PostgreSQL connections were 15. See the [performance report](PERFORMANCE_REPORT.md) for the run and its measurement boundaries.
+
 ## Remediation update
 
 API and worker pool budgets, bounded completed/failed job retention, stable READY repair jobs, shared SSE subscriptions and resource limits are implemented. HTTP Redis commands have bounded readiness/command timeouts and disabled offline queuing. Location writes reject obsolete delayed updates using a Redis-side clock check. Operators must synchronize host clocks.
@@ -12,7 +20,7 @@ Prisma 6.19.3 remains the latest published 6.x release checked during remediatio
 
 Assessment Ready is a local verdict. Production release still requires resolving or explicitly accepting the remaining deployment/tooling/documentation gaps.
 
-A limited submission scan checked candidate files and both existing local commits for common secret formats and configured private values. It found no matches. Environment files, dependencies and backup archives remain ignored.
+The final submission scan checked Git candidates and all three commits available in local refs and reflogs for common secret formats and configured private values. It found no matches. Environment files, dependencies and backup archives remain ignored. See [scan scope and results](submission-secret-scan.json).
 
 Final local verification passed two consecutive 62-test suites, all 11 disposable production recovery checks and the four requested load scenarios. The final fifteen-minute run delivered 300 orders with zero unexpected failures or assignment/capacity violations. Details and resource samples are in remediation-verification.json and PERFORMANCE_REPORT.md.
 
