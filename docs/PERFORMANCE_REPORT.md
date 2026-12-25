@@ -1,5 +1,21 @@
 # Performance evidence
 
+## Final release evaluator repeat
+
+The isolated local evaluator generated 300 orders over two minutes with 100 riders, capacity two, and five-second location pings. The real API and worker completed all 300 payments, READY transitions, assignments and deliveries in 155.95 seconds. The simulation used eight seconds to pickup and twenty seconds to delivery.
+
+| Metric | Result |
+| --- | ---: |
+| Orders unassigned or dispatch exhausted | 0 |
+| Duplicate assignments or capacity violations | 0 |
+| Unexpected request failures across 18,107 requests | 0 |
+| Failed BullMQ jobs | 0 |
+| Transaction retries | 437 |
+| READY-to-assignment p50 / p95 / p99 | 777 / 1,172 / 1,229 ms |
+| HTTP request p50 / p95 / p99 | 21.2 / 67.4 / 108.6 ms |
+
+The separate expiry probe received the expected HTTP 409 for late acceptance. The prior evaluator tracked 653 / 1,112 / 1,169 ms for READY-to-assignment and 353 retries. The latest run was slower at each percentile and included other local verification processes on the host. These are single measurements. The saturated-fleet and lock-race tests independently verify that capacity contention preserves dispatch eligibility. [Evaluator JSON](release-evaluator.json) · [Resource samples](release-evaluator.json.resources.json) · [Dispatch tests](../tests/integration/dispatchRounds.test.js).
+
 ## Product upgrade measurements
 
 This comparison uses real local API requests with 100 riders. G2 stops at assignment. The 300-order scenarios verify pickup and delivery, start with capacity two, and count the independent expired-offer probe separately. All completed upgrade scenarios shown here recorded zero unassigned orders, duplicates, capacity violations, unexpected request failures and failed BullMQ jobs.

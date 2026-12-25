@@ -2,7 +2,15 @@
 
 **Target** — India AI Open Round 2, Software Engineer (Backend). Local verification, GitHub Actions and public deployment have separate evidence.
 
-The entries below preserve the verified submission baseline. The [product upgrade findings](PRODUCT_UPGRADE.md#findings-and-scope), [test report](TEST_REPORT.md) and [benchmark comparison](PERFORMANCE_REPORT.md) contain the new local evidence. Remote CI for the upgrade is pending an approved push.
+The product upgrade baseline `3eaf99d` passed [GitHub Actions run #3](https://github.com/Srishanth24/Tomato_live/actions/runs/51844805801). The [final release review](FINAL_RELEASE.md), [test report](TEST_REPORT.md) and [benchmark comparison](PERFORMANCE_REPORT.md) distinguish later local cleanup evidence from previous remote CI.
+
+| Final release gate | Status | Evidence or remaining action |
+| --- | --- | --- |
+| Regression and contract checks | PASS locally | 96 backend and 10 frontend tests passed. Prisma, lint, Prettier and OpenAPI validation passed. [Test report](TEST_REPORT.md#final-release-verification). |
+| Container and browser verification | PASS locally | Production Docker build, six migrations, API and worker startup, and Nginx browser walkthrough passed. |
+| Evaluator repeat | PASS locally | 300 deliveries, zero unassigned, duplicate assignments, capacity violations and unexpected failures. [Evaluator evidence](PERFORMANCE_REPORT.md#final-release-evaluator-repeat). |
+| Candidate CI and fresh clone | PENDING | Review and publish the release candidate, then verify its own workflow and clone the exact commit. |
+| Public host | PENDING | Set up HTTPS, run the hosted smoke checks, then verify external uptime and alerts. |
 
 | Product upgrade gate | Evidence |
 | --- | --- |
@@ -35,5 +43,5 @@ The entries below preserve the verified submission baseline. The [product upgrad
 | Architecture and contribution disclosure | PASS | ARCHITECTURE.md and AI_USAGE_LOG.md include implemented designs and author-confirmed AI attribution. | Author may add confirmed personal contributions. |
 | Secret history scan | PASS | No matching keys or private paths in Git candidates and local refs/reflogs. See submission-secret-scan.json. | Maintain exclusions during release. |
 | Dependency audit | PENDING | Frontend zero reported. Four high advisory entries remain in the Prisma CLI tree. Known affected CLI packages are absent from the tested application runtime. | Review CLI upgrade and container OS scan before public launch. |
-| GitHub Actions execution | PASS | [Run 51775261701](https://github.com/Srishanth24/Tomato_live/actions/runs/51775261701) passed on commit `187f87484e5153fa0317f2c61d6b3c30ed558c03`, including Prisma migrations, OpenAPI, backend tests, frontend tests and build. | Review checks on subsequent revisions. |
+| GitHub Actions execution | PASS on baseline | [Run 51844805801](https://github.com/Srishanth24/Tomato_live/actions/runs/51844805801) passed on `3eaf99d0d46f1d7983bd675bc74ae4e00c8780f7`. | Verify the release cleanup on GitHub after the approved push. |
 | Public deployment and uptime through January 31, 2027 | PENDING | OPERATIONS_RUNBOOK.md documents local-only ports, TLS, probes, backups and escalation. No public endpoint exists in the verified evidence. | Provide host/domain, install TLS, enable independent monitoring and verify from outside the host. |

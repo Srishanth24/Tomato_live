@@ -6,7 +6,7 @@ import { enqueueDispatch, enqueueOfferExpiry } from '../queues/dispatchQueue.js'
 import { locationService } from './locationService.js';
 import { AppError } from '../errors/AppError.js';
 import { withTimeout } from '../utils/async.js';
-import { activeAssignments, candidateCapacity, pendingReservations } from '../repositories/riderCapacity.js';
+import { candidateCapacity, lockAndCheckCapacity } from '../repositories/riderCapacity.js';
 import { errorFields, logger } from '../config/logger.js';
 
 const OFFER_TTL_MS = 30_000;
@@ -20,53 +20,78 @@ async function lockOrder(tx, orderId) {
   await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId} FOR UPDATE`;
 }
 
-async function advanceRound(orderId, round, exhaustionReason) {
-  await prisma.$transaction(
-    async (tx) => {
-      await lockOrder(tx, orderId);
-      const order = await tx.order.findUnique({ where: { id: orderId } });
-      if (!order || !due(order) || order.dispatchRound !== round) return;
-      const pending = await tx.dispatchOffer.count({ where: { orderId, status: 'PENDING' } });
-      if (pending) return;
-      const exhausted = order.dispatchRoundsUsed + 1 >= env.DISPATCH_MAX_ROUNDS;
-      await tx.order.update({
-        where: { id: orderId },
-        data: {
-          dispatchRoundsUsed: { increment: 1 },
-          ...(exhausted
-            ? {
-                dispatchExhaustedAt: new Date(),
-                dispatchExhaustionReason: exhaustionReason,
-                dispatchNextAt: null
-              }
-            : {
-                dispatchRound: { increment: 1 },
-                // A full fleet already waits for the periodic repair scan. The
-                // re-offer cooldown protects riders who were actually solicited.
-                dispatchNextAt:
-                  exhaustionReason === 'NO_AVAILABLE_CAPACITY'
-                    ? null
-                    : new Date(Date.now() + env.DISPATCH_REOFFER_COOLDOWN_MS)
-              })
-        }
-      });
-    },
-    { isolationLevel: 'ReadCommitted' }
-  );
+const readCommitted = { isolationLevel: 'ReadCommitted' };
+function pendingForOrder(db, orderId) {
+  return db.dispatchOffer.findFirst({
+    where: { orderId, status: 'PENDING' },
+    orderBy: { createdAt: 'desc' }
+  });
 }
 
-async function riderHasCapacity(tx, riderId, reserveOffer = false) {
-  await tx.$queryRaw`SELECT "id" FROM "Rider" WHERE "id" = ${riderId} FOR UPDATE`;
-  const rider = await tx.rider.findUnique({
-    where: { id: riderId },
-    select: { isAvailable: true, capacity: true }
-  });
-  if (!rider?.isAvailable) return false;
-  const assigned = await tx.order.count({ where: activeAssignments(riderId) });
-  const pending = reserveOffer
-    ? await tx.dispatchOffer.count({ where: pendingReservations(riderId, new Date()) })
-    : 0;
-  return assigned + pending < rider.capacity;
+async function settleRound(orderId, round, availableIds) {
+  await prisma.$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
+    const order = await tx.order.findUnique({ where: { id: orderId } });
+    if (!order || !due(order) || order.dispatchRound !== round) return;
+    if (await pendingForOrder(tx, orderId)) return;
+    const completed = await tx.dispatchOffer.findMany({
+      where: { orderId, round, status: { in: ['REJECTED', 'EXPIRED'] } },
+      select: { riderId: true }
+    });
+    const tried = new Set(completed.map(({ riderId }) => riderId));
+    // Preselection includes available riders at capacity. A rider who lost
+    // capacity inside the rider lock remains untried in this round as well.
+    if (!tried.size || availableIds.some((riderId) => !tried.has(riderId))) {
+      const delay = availableIds.length ? 1_000 : env.DISPATCH_REOFFER_COOLDOWN_MS;
+      await tx.order.update({
+        where: { id: orderId },
+        data: { dispatchNextAt: new Date(Date.now() + delay) }
+      });
+      return;
+    }
+    const exhausted = order.dispatchRoundsUsed + 1 >= env.DISPATCH_MAX_ROUNDS;
+    await tx.order.update({
+      where: { id: orderId },
+      data: {
+        dispatchRoundsUsed: { increment: 1 },
+        ...(exhausted
+          ? {
+              dispatchExhaustedAt: new Date(),
+              dispatchExhaustionReason: 'ROUND_CANDIDATES_EXHAUSTED',
+              dispatchNextAt: null
+            }
+          : {
+              dispatchRound: { increment: 1 },
+              dispatchNextAt: new Date(Date.now() + env.DISPATCH_REOFFER_COOLDOWN_MS)
+            })
+      }
+    });
+  }, readCommitted);
+}
+
+async function tryOffer(orderId, round, candidate) {
+  return prisma.$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
+    const order = await tx.order.findUnique({ where: { id: orderId } });
+    if (!order || !due(order) || order.dispatchRound !== round) return { stop: true };
+    const pending = await pendingForOrder(tx, orderId);
+    if (pending)
+      return pending.expiresAt.getTime() > Date.now() ? { pending } : { expiredOfferId: pending.id };
+    const riderId = candidate.riderId;
+    const prior = await tx.dispatchOffer.findUnique({
+      where: { orderId_riderId_round: { orderId, riderId, round } },
+      select: { id: true }
+    });
+    if (
+      prior ||
+      !(await lockAndCheckCapacity(tx, riderId, true)) ||
+      Date.now() - candidate.lastSeen.getTime() > 60_000
+    )
+      return {};
+    const expiresAt = new Date(Date.now() + OFFER_TTL_MS);
+    const offer = await tx.dispatchOffer.create({ data: { orderId, riderId, round, expiresAt } });
+    return { offer };
+  }, readCommitted);
 }
 
 function pendingOffers(riderId) {
@@ -89,13 +114,14 @@ async function commitAcceptance(tx, riderId, userId, offerId, freshLocation) {
   if (!initial) throw new AppError(404, 'OFFER_NOT_FOUND', 'Offer not found.');
   await lockOrder(tx, initial.orderId);
   const offer = await tx.dispatchOffer.findUnique({ where: { id: offerId }, include: { rider: true } });
+  if (!offer) throw new AppError(404, 'OFFER_NOT_FOUND', 'Offer not found.');
   if (offer.rider.userId !== userId || offer.riderId !== riderId)
     throw new AppError(403, 'FORBIDDEN', 'You can accept only your own offers.');
   const order = await tx.order.findUnique({ where: { id: offer.orderId } });
   if (offer.status === 'ACCEPTED' && order?.riderId === riderId) return { order, duplicate: true };
   if (offer.status !== 'PENDING' || !order || !active(order) || offer.round !== order.dispatchRound)
     throw new AppError(409, 'OFFER_UNAVAILABLE', 'This offer is no longer available.');
-  const eligible = await riderHasCapacity(tx, riderId);
+  const eligible = await lockAndCheckCapacity(tx, riderId);
   const now = new Date();
   if (offer.expiresAt <= now) {
     await tx.dispatchOffer.update({ where: { id: offerId }, data: { status: 'EXPIRED', respondedAt: now } });
@@ -160,10 +186,7 @@ export const dispatchService = {
       include: { restaurant: true }
     });
     if (!orderSnapshot || !due(orderSnapshot)) return null;
-    const existing = await prisma.dispatchOffer.findFirst({
-      where: { orderId, status: 'PENDING' },
-      orderBy: { createdAt: 'desc' }
-    });
+    const existing = await pendingForOrder(prisma, orderId);
     if (existing) {
       if (existing.expiresAt.getTime() > Date.now()) return existing;
       await this.expireOffer(existing.id);
@@ -174,45 +197,14 @@ export const dispatchService = {
       orderSnapshot.restaurant.longitude,
       env.DISPATCH_RADIUS_KM
     );
-    const { eligibleIds, availableCount } = await candidateCapacity(
+    const { eligibleIds, availableIds } = await candidateCapacity(
       nearby.map((candidate) => candidate.riderId)
     );
     const candidates = nearby.filter((candidate) => eligibleIds.has(candidate.riderId));
     for (const candidate of candidates) {
       let outcome;
       try {
-        outcome = await prisma.$transaction(
-          async (tx) => {
-            await lockOrder(tx, orderId);
-            const order = await tx.order.findUnique({
-              where: { id: orderId },
-              include: { restaurant: true }
-            });
-            if (!order || !due(order) || order.dispatchRound !== orderSnapshot.dispatchRound)
-              return { stop: true };
-            const pending = await tx.dispatchOffer.findFirst({
-              where: { orderId, status: 'PENDING' },
-              orderBy: { createdAt: 'desc' }
-            });
-            if (pending && pending.expiresAt.getTime() > Date.now()) return { pending };
-            if (pending) return { expiredOfferId: pending.id };
-            const prior = await tx.dispatchOffer.findUnique({
-              where: {
-                orderId_riderId_round: { orderId, riderId: candidate.riderId, round: order.dispatchRound }
-              },
-              select: { id: true }
-            });
-            if (prior) return { skip: true };
-            const eligible = await riderHasCapacity(tx, candidate.riderId, true);
-            if (!eligible || Date.now() - candidate.lastSeen.getTime() > 60_000) return { skip: true };
-            const expiresAt = new Date(Date.now() + OFFER_TTL_MS);
-            const offer = await tx.dispatchOffer.create({
-              data: { orderId, riderId: candidate.riderId, round: order.dispatchRound, expiresAt }
-            });
-            return { offer };
-          },
-          { isolationLevel: 'ReadCommitted' }
-        );
+        outcome = await tryOffer(orderId, orderSnapshot.dispatchRound, candidate);
       } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && ['P2002', 'P2034'].includes(error.code))
           continue;
@@ -235,11 +227,7 @@ export const dispatchService = {
         return outcome.offer;
       }
     }
-    let reason = 'ROUND_CANDIDATES_EXHAUSTED';
-    if (!nearby.length) reason = 'NO_FRESH_RIDERS';
-    else if (!availableCount) reason = 'NO_AVAILABLE_RIDERS';
-    else if (!candidates.length) reason = 'NO_AVAILABLE_CAPACITY';
-    await advanceRound(orderId, orderSnapshot.dispatchRound, reason);
+    await settleRound(orderId, orderSnapshot.dispatchRound, availableIds);
     return null;
   },
 

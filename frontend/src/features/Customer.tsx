@@ -409,8 +409,8 @@ export function Tracking({
                 <strong>Placed</strong>
                 <time>{date(detail.data.createdAt)}</time>
               </li>
-              {detail.data.statusHistory.map((entry, i) => (
-                <li key={i}>
+              {detail.data.statusHistory.map((entry) => (
+                <li key={entry.newStatus}>
                   <strong>{statusText[entry.newStatus]}</strong>
                   <time>{date(entry.createdAt)}</time>
                 </li>

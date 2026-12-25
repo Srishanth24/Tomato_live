@@ -12,3 +12,19 @@ Prepare the disposable synthetic environment using the [README walkthrough](../R
 | 1:45–2:00 | Open Swagger and briefly show the catalog and operational paths. | Ordinary customers choose menu quantities. The server snapshots prices. The public deployment verification is pending. |
 
 For the ordinary-product walkthrough, sign in as an operator created through the CLI and provision synthetic restaurant and rider profiles in Operations. Publish a menu item as the restaurant. Sign in as a customer, check out from the menu, then use the isolated signed webhook to record mock payment. The kitchen and rider queues find their owned work without pasted IDs.
+
+## Operator account
+
+Run the command from the source checkout with operator access to the intended database. Enter a private password of 16–72 bytes. Use the browser's ordinary signup for customers. Admins can provision restaurant and rider accounts from Operations.
+
+```powershell
+Read-Host -MaskInput 'New admin password' | npm run --silent admin:create -- ops@example.test
+```
+
+On Bash:
+
+```bash
+read -rs -p 'New admin password: ' admin_password
+printf '%s' "$admin_password" | npm run --silent admin:create -- ops@example.test
+unset admin_password
+```

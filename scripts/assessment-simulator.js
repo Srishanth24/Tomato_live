@@ -170,6 +170,7 @@ async function metrics(failedBefore) {
     ordersAssigned: rows.filter(order => order.riderId).length,
     ordersDelivered: rows.filter(order => order.status === 'DELIVERED').length,
     unassignedOrders: rows.filter(order => !order.riderId).length, unassignedReasons: reasons,
+    dispatchExhaustedOrders: rows.filter(order => order.dispatchExhaustedAt).length,
     duplicateAssignments: duplicates, riderCapacityViolations: violations.size,
     expirationProbe: expiry, offerConflicts, requestCount, requestFailures: failures.length, failures,
     httpStatusCounts: statusCounts,
@@ -227,7 +228,7 @@ try {
   const report = await metrics(failedBefore);
   console.log(JSON.stringify(report, null, 2));
   if (process.env.SIM_REPORT_PATH) await writeFile(process.env.SIM_REPORT_PATH, JSON.stringify(report, null, 2) + '\n');
-  if (report.ordersAssigned !== ordersCount || report.ordersDelivered !== ordersCount || report.duplicateAssignments || report.riderCapacityViolations || report.requestFailures || report.failedBullMQJobs || !expiry.verified) process.exitCode = 1;
+  if (report.ordersAssigned !== ordersCount || report.ordersDelivered !== ordersCount || report.dispatchExhaustedOrders || report.duplicateAssignments || report.riderCapacityViolations || report.requestFailures || report.failedBullMQJobs || !expiry.verified) process.exitCode = 1;
 } finally {
   running = false;
   for (const reader of trackingReaders) await reader.cancel().catch(() => {});

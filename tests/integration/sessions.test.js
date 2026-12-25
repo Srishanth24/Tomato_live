@@ -7,6 +7,7 @@ import { createApp } from '../../src/app.js';
 import { closeRedis } from '../../src/config/redis.js';
 import { prisma } from '../../src/config/prisma.js';
 import { sessionService } from '../../src/services/sessionService.js';
+import { env } from '../../src/config/env.js';
 
 const app = createApp();
 const account = { email: randomUUID() + '@example.test', name: 'Browser customer', password: randomUUID() };
@@ -44,6 +45,52 @@ test('browser signup gives a generic response and legacy bearer login stays usab
       .status,
     200
   );
+});
+
+test('both registration paths hide account existence outside assessment mode and the legacy assessment contract is unchanged', async () => {
+  const previous = env.ASSESSMENT_MODE;
+  const isolated = createApp();
+  isolated.set('trust proxy', 'loopback');
+  const postAsNewClient = (path, input) =>
+    request(isolated)
+      .post('/api/auth/' + path)
+      .set('X-Forwarded-For', '198.51.100.81')
+      .send(input);
+  const addresses = [];
+  try {
+    const customer = { ...account, email: randomUUID() + '@example.test' };
+    addresses.push(customer.email);
+    const acknowledged = { success: true, data: { accepted: true } };
+    env.ASSESSMENT_MODE = false;
+    const newAccount = await postAsNewClient('register', customer).expect(202);
+    const duplicate = await postAsNewClient('signup', { ...customer, password: randomUUID() }).expect(202);
+    const legacyAliasRetry = await postAsNewClient('register', customer).expect(202);
+    for (const reply of [newAccount, duplicate, legacyAliasRetry]) {
+      assert.deepEqual(reply.body, acknowledged);
+      assert.equal(reply.headers['cache-control'], 'no-store');
+    }
+    assert.equal(
+      Number(duplicate.headers['ratelimit-remaining']),
+      Number(newAccount.headers['ratelimit-remaining']) - 1
+    );
+    assert.equal(await prisma.user.count({ where: { email: customer.email } }), 1);
+
+    env.ASSESSMENT_MODE = true;
+    const assessmentCustomer = { ...account, email: randomUUID() + '@example.test' };
+    addresses.push(assessmentCustomer.email);
+    assert.equal(
+      (await postAsNewClient('register', assessmentCustomer).expect(201)).body.data.role,
+      'CUSTOMER'
+    );
+    assert.equal(
+      (await postAsNewClient('register', assessmentCustomer).expect(409)).body.error.code,
+      'REGISTRATION_UNAVAILABLE'
+    );
+    assert.deepEqual((await postAsNewClient('signup', assessmentCustomer).expect(202)).body, acknowledged);
+  } finally {
+    env.ASSESSMENT_MODE = previous;
+    await prisma.user.deleteMany({ where: { email: { in: addresses } } });
+  }
 });
 
 test('refresh hashes and rotates cookies and replay revokes the whole family', async () => {

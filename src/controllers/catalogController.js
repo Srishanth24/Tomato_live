@@ -17,16 +17,14 @@ export const listOwnedMenu = async (req, res) =>
     data: await catalogService.menu(resourceId.parse(req.params.id), pageSchema.parse(req.query), req.user.id)
   });
 export const createMenuItem = async (req, res) =>
-  res
-    .status(201)
-    .json({
-      success: true,
-      data: await catalogService.create(
-        resourceId.parse(req.params.id),
-        req.user.id,
-        menuItemSchema.parse(req.body)
-      )
-    });
+  res.status(201).json({
+    success: true,
+    data: await catalogService.create(
+      resourceId.parse(req.params.id),
+      req.user.id,
+      menuItemSchema.parse(req.body)
+    )
+  });
 export const updateMenuItem = async (req, res) =>
   res.json({
     success: true,

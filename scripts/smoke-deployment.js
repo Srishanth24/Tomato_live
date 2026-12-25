@@ -24,7 +24,7 @@ for (const path of ['/auth/register', '/auth/login', '/orders', '/orders/{id}/st
 }
 const email = `smoke-${crypto.randomUUID()}@example.test`;
 const password = crypto.randomBytes(24).toString('base64url');
-await call('/api/auth/register', { method: 'POST', body: { name: 'Smoke', email, password } });
+await call('/api/auth/signup', { method: 'POST', body: { name: 'Smoke', email, password } });
 await call('/api/auth/login', { method: 'POST', body: { email, password } });
 const actors = await call('/api/eval/actors', { method: 'POST', body: { riders: 1, restaurants: 1, customers: 1, near: { lat: 17.385, lng: 78.4867 }, rider_capacity: 2 } });
 const rider = actors.riders[0], restaurant = actors.restaurants[0], customer = actors.customers[0];

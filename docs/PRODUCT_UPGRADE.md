@@ -1,5 +1,7 @@
 # Product upgrade checkpoints
 
+The [final release review](FINAL_RELEASE.md) supersedes the registration and dispatch limitations recorded for this upgrade checkpoint.
+
 The clean starting revision is `72e4d19`. GitHub Actions run `51776999719` passed 68 backend and 10 frontend tests on that revision. The earlier local submission evidence records 11 recovery checks and the 100-rider, 300-order run. Those results apply to the baseline.
 
 The original assessment requires the existing JWT, order, signed payment, rider location and offer, SSE, support, evaluator and OpenAPI contracts. The public-hosting work is separate. The upgrade retains the Node.js API, Prisma/PostgreSQL, Redis/BullMQ and existing React application.

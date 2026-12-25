@@ -1,5 +1,7 @@
 # Audit and approved remediation
 
+The [final release review](FINAL_RELEASE.md) is the current finding-by-finding report. Earlier sections record their own baselines and evidence.
+
 ## Product upgrade review
 
 The product work starts at `72e4d19` and keeps the assessment controllers and response contracts alongside ordinary menu ordering. The upgrade adds transactional line-item pricing, owned role workspaces, persisted dispatch recovery and preparation, mock refund state, shared SSE snapshot reads and browser refresh sessions. The [15-finding review](PRODUCT_UPGRADE.md#findings-and-scope) records each change and the release boundaries. The earlier sections describe the submitted baseline. The [test report](TEST_REPORT.md) and [benchmark report](PERFORMANCE_REPORT.md) distinguish the newer evidence.

@@ -1,8 +1,36 @@
 # Test report
 
+## Final release verification
+
+The final local backend run passed **96/96** tests in 161.5 seconds with zero failures and zero skips. The harness deployed all six committed migrations to a disposable PostgreSQL database. Redis data and queues used the isolated test configuration. The frontend passed **10/10** tests and built with TypeScript and Vite. Prisma validation and client generation, both lint checks, Prettier, and OpenAPI 3.0.3 validation passed.
+
+The first full backend run passed 95/96. The owned-pagination test caught the removal of the customer's own ID from a customer list row. The final projection keeps that field and still omits internal actor IDs, idempotency keys and dispatch bookkeeping. The existing pagination assertions and the new privacy assertions both passed in the repeated full run. [Customer privacy test](../tests/integration/customerPrivacy.test.js) · [Pagination test](../tests/integration/remediation.test.js).
+
+The dispatch suite exercised more full-fleet scans than the round limit, one acceptance after capacity release, round advancement and a case where a PostgreSQL lock race makes a previously eligible rider full. Registration tests verified response equivalence, a shared rate-limit bucket and legacy compatibility in assessment mode. The local provider protocol test passed for both assessment questions. [Dispatch tests](../tests/integration/dispatchRounds.test.js) · [Session tests](../tests/integration/sessions.test.js) · [Support tests](../tests/integration/support.test.js).
+
+The production Docker browser walkthrough used the API and worker behind Nginx with disposable PostgreSQL and Redis. The evaluated flows included successful delivery, cancellation, rejection, expired offers, SSE, menu checkout, rider availability and session renewal. The separately paced evaluator delivered **300/300** orders and verified HTTP 409 for late acceptance. [Evaluator metrics](PERFORMANCE_REPORT.md#final-release-evaluator-repeat).
+
+Reproduce the local checks with the repository scripts and an isolated PostgreSQL and Redis environment:
+
+```sh
+npx prisma validate
+npm run db:generate
+npm run lint
+npm run lint:frontend
+npm run format:check
+npm run openapi:validate
+npm test
+npm --prefix frontend test
+npm --prefix frontend run build
+npm --prefix frontend run smoke
+npm run simulate:assessment
+```
+
+The test and browser runners deploy the committed migrations. Run `npm run db:deploy` for a separately configured application database. The release candidate remains local. [Baseline CI run #3](https://github.com/Srishanth24/Tomato_live/actions/runs/51844805801) applies to `3eaf99d`.
+
 ## Product upgrade verification
 
-The corrected product tree passed **92 backend tests**, with zero failures and zero skips in 153.377 seconds. The frontend passed **10 tests** with zero failures, and `tsc` and Vite built the production bundle. Both ESLint commands, Prisma validation and client generation, and OpenAPI 3.0 validation passed locally. The new workflow configuration has no remote run for this working tree. [Baseline CI](https://github.com/Srishanth24/Tomato_live/actions/runs/51776999719).
+The product upgrade passed **92 backend tests**, with zero failures and zero skips in 153.377 seconds. The frontend passed **10 tests** with zero failures, and `tsc` and Vite built the production bundle. Both ESLint commands, Prisma validation and client generation, and OpenAPI 3.0 validation passed locally. The product revision `3eaf99d` later passed remotely. [GitHub Actions run #3](https://github.com/Srishanth24/Tomato_live/actions/runs/51844805801).
 
 The [previous-schema drill](../scripts/verify-upgrade-migration.js) populated original order, offer and payment rows after applying the two existing migrations, then applied all four product migrations. It checked historical totals, idempotency and provider IDs, round-one offer history, and the mock refund backfill. The backend suite also applied all six migrations to an empty database.
 

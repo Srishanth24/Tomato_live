@@ -1,5 +1,7 @@
 # Requirement traceability
 
+The [final release review](FINAL_RELEASE.md) covers the latest capacity retry, registration privacy, customer projections and formatting gates. The prior product revision `3eaf99d` passed [GitHub Actions run #3](https://github.com/Srishanth24/Tomato_live/actions/runs/51844805801).
+
 ## Product upgrade compatibility
 
 | Assessment path | Preserved behavior | Local evidence |
@@ -123,6 +125,6 @@ Statuses distinguish implemented behavior with prior local tests (Covered), inco
 
 ## Expanded audit execution requirements
 
-Phases B–J additionally require the full endpoint negative matrix, complete delivery/alternative workflows, 50-way HTTP races, dedicated service interruptions, multi-worker restart/recovery, slow/reconnecting SSE and heartbeat tests, external provider outcomes, burst/15-minute/overload runs, resource metrics, image scan, backup/restore and rollback drills. These are explicitly unverified or missing tests. Existing positive coverage must not be substituted for them.
+At the original audit checkpoint, Phases B–J tracked gaps in the endpoint negative matrix, delivery workflows, 50-way HTTP races, isolated outages, worker recovery, SSE, external provider outcomes, sustained and overload traffic, resource metrics, image scanning and database recovery. The table preserves that checkpoint. Use the [test report](TEST_REPORT.md), [performance evidence](PERFORMANCE_REPORT.md) and [submission checklist](SUBMISSION_CHECKLIST.md) for later results and remaining work.
 
-See TEST_REPORT.md for reproducible existing commands. No command is claimed for an unimplemented expanded scenario.
+The [test report](TEST_REPORT.md) includes reproducible commands for implemented scenarios.

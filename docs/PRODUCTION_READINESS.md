@@ -1,5 +1,7 @@
 # Production readiness review
 
+The final cleanup adds no schema change. The previous application revision `3eaf99d` passed [GitHub Actions run #3](https://github.com/Srishanth24/Tomato_live/actions/runs/51844805801). The [final release review](FINAL_RELEASE.md) records the subsequent local verification. Public hosting, TLS and target-host checks remain pending.
+
 ## Product upgrade release boundary
 
 The existing production Compose topology now runs the additional catalog, dispatch round, mock payment and refresh-session migrations. Pause baseline API and worker writers during rollout and preserve both data volumes. The [migration and release steps](PRODUCT_UPGRADE.md#release-and-rollback) describe the previous-schema drill and fix-forward recovery. Set both assessment flags only on a synthetic instance. Keep the trusted-proxy, HTTPS, independent monitoring and off-host backup requirements from the [operations runbook](OPERATIONS_RUNBOOK.md).

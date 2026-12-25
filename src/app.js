@@ -43,12 +43,10 @@ export function createApp() {
     const supplied = Buffer.from(req.get('authorization') || '');
     const expected = Buffer.from('Bearer ' + env.METRICS_TOKEN);
     if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected))
-      return res
-        .status(401)
-        .json({
-          success: false,
-          error: { code: 'UNAUTHENTICATED', message: 'Metrics credentials required.' }
-        });
+      return res.status(401).json({
+        success: false,
+        error: { code: 'UNAUTHENTICATED', message: 'Metrics credentials required.' }
+      });
     res.json({ ...requestMetrics(), database: databaseMetrics(), tracking: trackingService.metrics() });
   });
   app.get('/health/ready', async (req, res, next) => {

@@ -13,6 +13,7 @@ export type Order = {
   createdAt: string;
   updatedAt: string;
 };
+type OrderHistoryEntry = { previousStatus: Status; newStatus: Status; createdAt: string };
 export type OrderDetail = Omit<Order, 'restaurantId'> & {
   items?: { menuItemId: string; name: string; quantity: number; unitPrice: number; lineTotal: number }[];
   restaurant: { id: string; name: string };
@@ -20,7 +21,7 @@ export type OrderDetail = Omit<Order, 'restaurantId'> & {
   etaMinutes: number | null;
   estimatedReadyAt?: string | null;
   mockRefund?: { status: 'REQUESTED' | 'PROCESSED' | 'FAILED'; amount: number; updatedAt: string } | null;
-  statusHistory: { previousStatus: Status; newStatus: Status; createdAt: string }[];
+  statusHistory: OrderHistoryEntry[];
 };
 export type OrderInput = { restaurantId: string; deliveryLatitude: number; deliveryLongitude: number } & (
   { total: number } | { items: { menuItemId: string; quantity: number }[] }
@@ -190,8 +191,6 @@ export const api = {
   provision: (token: string, body: object) => data<Profile>('/admin/profiles', { token, body }),
   login: (body: { email: string; password: string }) =>
     withSessionLock(() => data<Session>('/auth/login', { body, session: true })),
-  register: (body: { name: string; email: string; password: string }) =>
-    data<User>('/auth/register', { body }),
   signup: (body: { name: string; email: string; password: string }) =>
     data<{ accepted: boolean }>('/auth/signup', { body }),
   refresh: () =>

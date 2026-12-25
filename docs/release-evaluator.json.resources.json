@@ -1,0 +1,3082 @@
+[
+  {
+    "at": "2026-12-25T20:56:25.462Z",
+    "api": {
+      "uptimeSeconds": 0.0800866,
+      "requests": 1,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 1
+      },
+      "totalRequestMs": 26.116,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 0
+        },
+        {
+          "le": 10,
+          "count": 0
+        },
+        {
+          "le": 25,
+          "count": 0
+        },
+        {
+          "le": 50,
+          "count": 1
+        },
+        {
+          "le": 100,
+          "count": 0
+        },
+        {
+          "le": 250,
+          "count": 0
+        },
+        {
+          "le": 500,
+          "count": 0
+        },
+        {
+          "le": 1000,
+          "count": 0
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 109453312,
+        "heapTotal": 60133376,
+        "heapUsed": 28418936,
+        "external": 2811467,
+        "arrayBuffers": 98521
+      },
+      "cpuMicroseconds": {
+        "user": 765000,
+        "system": 312000
+      },
+      "database": {
+        "queryCount": 1
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 0,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 1
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:56:30.485Z",
+    "api": {
+      "uptimeSeconds": 5.113216,
+      "requests": 495,
+      "activeRequests": 18,
+      "statusCounts": {
+        "200": 483,
+        "201": 12
+      },
+      "totalRequestMs": 12322.867700000006,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 1
+        },
+        {
+          "le": 10,
+          "count": 14
+        },
+        {
+          "le": 25,
+          "count": 342
+        },
+        {
+          "le": 50,
+          "count": 116
+        },
+        {
+          "le": 100,
+          "count": 17
+        },
+        {
+          "le": 250,
+          "count": 4
+        },
+        {
+          "le": 500,
+          "count": 0
+        },
+        {
+          "le": 1000,
+          "count": 1
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 153505792,
+        "heapTotal": 104435712,
+        "heapUsed": 28684080,
+        "external": 2838577,
+        "arrayBuffers": 125591
+      },
+      "cpuMicroseconds": {
+        "user": 2406000,
+        "system": 1156000
+      },
+      "database": {
+        "queryCount": 1483
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 26,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 14
+      },
+      {
+        "state": "idle in transaction",
+        "connections": 1
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:56:35.492Z",
+    "api": {
+      "uptimeSeconds": 10.1207671,
+      "requests": 1117,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 1093,
+        "201": 24
+      },
+      "totalRequestMs": 22479.974600000045,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 4
+        },
+        {
+          "le": 10,
+          "count": 103
+        },
+        {
+          "le": 25,
+          "count": 816
+        },
+        {
+          "le": 50,
+          "count": 163
+        },
+        {
+          "le": 100,
+          "count": 26
+        },
+        {
+          "le": 250,
+          "count": 4
+        },
+        {
+          "le": 500,
+          "count": 0
+        },
+        {
+          "le": 1000,
+          "count": 1
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 167936000,
+        "heapTotal": 104697856,
+        "heapUsed": 50856504,
+        "external": 3061617,
+        "arrayBuffers": 348631
+      },
+      "cpuMicroseconds": {
+        "user": 3593000,
+        "system": 1843000
+      },
+      "database": {
+        "queryCount": 3130
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 79,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 15
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:56:40.502Z",
+    "api": {
+      "uptimeSeconds": 15.1297729,
+      "requests": 1693,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 1656,
+        "201": 37
+      },
+      "totalRequestMs": 34744.17800000007,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 5
+        },
+        {
+          "le": 10,
+          "count": 130
+        },
+        {
+          "le": 25,
+          "count": 1281
+        },
+        {
+          "le": 50,
+          "count": 225
+        },
+        {
+          "le": 100,
+          "count": 35
+        },
+        {
+          "le": 250,
+          "count": 16
+        },
+        {
+          "le": 500,
+          "count": 0
+        },
+        {
+          "le": 1000,
+          "count": 1
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 171126784,
+        "heapTotal": 172593152,
+        "heapUsed": 40767080,
+        "external": 3019579,
+        "arrayBuffers": 306593
+      },
+      "cpuMicroseconds": {
+        "user": 5359000,
+        "system": 2656000
+      },
+      "database": {
+        "queryCount": 4885
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 152,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 14
+      },
+      {
+        "state": "idle in transaction",
+        "connections": 1
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:56:45.521Z",
+    "api": {
+      "uptimeSeconds": 20.1386676,
+      "requests": 2266,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 2217,
+        "201": 49
+      },
+      "totalRequestMs": 46584.06290000014,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 7
+        },
+        {
+          "le": 10,
+          "count": 157
+        },
+        {
+          "le": 25,
+          "count": 1763
+        },
+        {
+          "le": 50,
+          "count": 267
+        },
+        {
+          "le": 100,
+          "count": 45
+        },
+        {
+          "le": 250,
+          "count": 24
+        },
+        {
+          "le": 500,
+          "count": 2
+        },
+        {
+          "le": 1000,
+          "count": 1
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 198926336,
+        "heapTotal": 173903872,
+        "heapUsed": 61599184,
+        "external": 3250801,
+        "arrayBuffers": 537815
+      },
+      "cpuMicroseconds": {
+        "user": 6453000,
+        "system": 3437000
+      },
+      "database": {
+        "queryCount": 6616
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 238,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 12
+      },
+      {
+        "state": "idle in transaction",
+        "connections": 3
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:56:50.521Z",
+    "api": {
+      "uptimeSeconds": 25.1491754,
+      "requests": 2948,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 2886,
+        "201": 62
+      },
+      "totalRequestMs": 63226.668100000184,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 8
+        },
+        {
+          "le": 10,
+          "count": 213
+        },
+        {
+          "le": 25,
+          "count": 2188
+        },
+        {
+          "le": 50,
+          "count": 428
+        },
+        {
+          "le": 100,
+          "count": 77
+        },
+        {
+          "le": 250,
+          "count": 30
+        },
+        {
+          "le": 500,
+          "count": 3
+        },
+        {
+          "le": 1000,
+          "count": 1
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 130969600,
+        "heapTotal": 68784128,
+        "heapUsed": 33399936,
+        "external": 2929249,
+        "arrayBuffers": 199217
+      },
+      "cpuMicroseconds": {
+        "user": 8625000,
+        "system": 4093000
+      },
+      "database": {
+        "queryCount": 8596
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 343,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 15
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:56:55.539Z",
+    "api": {
+      "uptimeSeconds": 30.1636634,
+      "requests": 3521,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 3447,
+        "201": 74
+      },
+      "totalRequestMs": 74152.35140000022,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 16
+        },
+        {
+          "le": 10,
+          "count": 289
+        },
+        {
+          "le": 25,
+          "count": 2565
+        },
+        {
+          "le": 50,
+          "count": 529
+        },
+        {
+          "le": 100,
+          "count": 84
+        },
+        {
+          "le": 250,
+          "count": 34
+        },
+        {
+          "le": 500,
+          "count": 3
+        },
+        {
+          "le": 1000,
+          "count": 1
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 140877824,
+        "heapTotal": 69832704,
+        "heapUsed": 35862080,
+        "external": 3002685,
+        "arrayBuffers": 289699
+      },
+      "cpuMicroseconds": {
+        "user": 9984000,
+        "system": 4703000
+      },
+      "database": {
+        "queryCount": 10292
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 453,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 15
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:57:00.542Z",
+    "api": {
+      "uptimeSeconds": 35.167509,
+      "requests": 4111,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 4023,
+        "201": 87,
+        "409": 1
+      },
+      "totalRequestMs": 91123.54460000033,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 17
+        },
+        {
+          "le": 10,
+          "count": 320
+        },
+        {
+          "le": 25,
+          "count": 2924
+        },
+        {
+          "le": 50,
+          "count": 655
+        },
+        {
+          "le": 100,
+          "count": 141
+        },
+        {
+          "le": 250,
+          "count": 48
+        },
+        {
+          "le": 500,
+          "count": 5
+        },
+        {
+          "le": 1000,
+          "count": 1
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 169992192,
+        "heapTotal": 103911424,
+        "heapUsed": 43437616,
+        "external": 3067584,
+        "arrayBuffers": 356026
+      },
+      "cpuMicroseconds": {
+        "user": 11546000,
+        "system": 5812000
+      },
+      "database": {
+        "queryCount": 12308
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 585,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 14
+      },
+      {
+        "state": "idle in transaction",
+        "connections": 1
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:57:05.559Z",
+    "api": {
+      "uptimeSeconds": 40.1830011,
+      "requests": 4698,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 4598,
+        "201": 99,
+        "409": 1
+      },
+      "totalRequestMs": 103961.16600000046,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 20
+        },
+        {
+          "le": 10,
+          "count": 397
+        },
+        {
+          "le": 25,
+          "count": 3301
+        },
+        {
+          "le": 50,
+          "count": 762
+        },
+        {
+          "le": 100,
+          "count": 156
+        },
+        {
+          "le": 250,
+          "count": 54
+        },
+        {
+          "le": 500,
+          "count": 7
+        },
+        {
+          "le": 1000,
+          "count": 1
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 178511872,
+        "heapTotal": 112824320,
+        "heapUsed": 50360584,
+        "external": 3223093,
+        "arrayBuffers": 511535
+      },
+      "cpuMicroseconds": {
+        "user": 13046000,
+        "system": 6906000
+      },
+      "database": {
+        "queryCount": 14215
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 718,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 15
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:57:10.554Z",
+    "api": {
+      "uptimeSeconds": 45.1844892,
+      "requests": 5390,
+      "activeRequests": 4,
+      "statusCounts": {
+        "200": 5277,
+        "201": 112,
+        "409": 1
+      },
+      "totalRequestMs": 121886.44920000044,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 24
+        },
+        {
+          "le": 10,
+          "count": 499
+        },
+        {
+          "le": 25,
+          "count": 3672
+        },
+        {
+          "le": 50,
+          "count": 889
+        },
+        {
+          "le": 100,
+          "count": 235
+        },
+        {
+          "le": 250,
+          "count": 61
+        },
+        {
+          "le": 500,
+          "count": 9
+        },
+        {
+          "le": 1000,
+          "count": 1
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 211374080,
+        "heapTotal": 175747072,
+        "heapUsed": 37112088,
+        "external": 3046635,
+        "arrayBuffers": 338703
+      },
+      "cpuMicroseconds": {
+        "user": 15187000,
+        "system": 7890000
+      },
+      "database": {
+        "queryCount": 16456
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 852,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "active",
+        "connections": 1
+      },
+      {
+        "state": "idle",
+        "connections": 14
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:57:15.574Z",
+    "api": {
+      "uptimeSeconds": 50.1988733,
+      "requests": 5977,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 5852,
+        "201": 124,
+        "409": 1
+      },
+      "totalRequestMs": 139095.44689999998,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 26
+        },
+        {
+          "le": 10,
+          "count": 549
+        },
+        {
+          "le": 25,
+          "count": 3987
+        },
+        {
+          "le": 50,
+          "count": 1021
+        },
+        {
+          "le": 100,
+          "count": 309
+        },
+        {
+          "le": 250,
+          "count": 72
+        },
+        {
+          "le": 500,
+          "count": 12
+        },
+        {
+          "le": 1000,
+          "count": 1
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 237887488,
+        "heapTotal": 175747072,
+        "heapUsed": 64963672,
+        "external": 3302693,
+        "arrayBuffers": 594761
+      },
+      "cpuMicroseconds": {
+        "user": 17187000,
+        "system": 9031000
+      },
+      "database": {
+        "queryCount": 18409
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 985,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 15
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:57:20.568Z",
+    "api": {
+      "uptimeSeconds": 55.1977133,
+      "requests": 6565,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 6427,
+        "201": 137,
+        "409": 1
+      },
+      "totalRequestMs": 151540.08130000005,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 27
+        },
+        {
+          "le": 10,
+          "count": 626
+        },
+        {
+          "le": 25,
+          "count": 4412
+        },
+        {
+          "le": 50,
+          "count": 1079
+        },
+        {
+          "le": 100,
+          "count": 323
+        },
+        {
+          "le": 250,
+          "count": 82
+        },
+        {
+          "le": 500,
+          "count": 14
+        },
+        {
+          "le": 1000,
+          "count": 2
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 239656960,
+        "heapTotal": 180465664,
+        "heapUsed": 93210752,
+        "external": 3534528,
+        "arrayBuffers": 826596
+      },
+      "cpuMicroseconds": {
+        "user": 18609000,
+        "system": 10031000
+      },
+      "database": {
+        "queryCount": 20409
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 1117,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "active",
+        "connections": 1
+      },
+      {
+        "state": "idle",
+        "connections": 14
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:57:25.585Z",
+    "api": {
+      "uptimeSeconds": 60.2136425,
+      "requests": 7153,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 7003,
+        "201": 149,
+        "409": 1
+      },
+      "totalRequestMs": 164081.28180000008,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 30
+        },
+        {
+          "le": 10,
+          "count": 704
+        },
+        {
+          "le": 25,
+          "count": 4805
+        },
+        {
+          "le": 50,
+          "count": 1158
+        },
+        {
+          "le": 100,
+          "count": 347
+        },
+        {
+          "le": 250,
+          "count": 93
+        },
+        {
+          "le": 500,
+          "count": 14
+        },
+        {
+          "le": 1000,
+          "count": 2
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 136851456,
+        "heapTotal": 47820800,
+        "heapUsed": 30293104,
+        "external": 2875216,
+        "arrayBuffers": 167284
+      },
+      "cpuMicroseconds": {
+        "user": 20359000,
+        "system": 10843000
+      },
+      "database": {
+        "queryCount": 22337
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 1251,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 15
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:57:30.596Z",
+    "api": {
+      "uptimeSeconds": 65.2247837,
+      "requests": 7845,
+      "activeRequests": 2,
+      "statusCounts": {
+        "200": 7682,
+        "201": 162,
+        "409": 1
+      },
+      "totalRequestMs": 178676.3407999998,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 38
+        },
+        {
+          "le": 10,
+          "count": 774
+        },
+        {
+          "le": 25,
+          "count": 5295
+        },
+        {
+          "le": 50,
+          "count": 1250
+        },
+        {
+          "le": 100,
+          "count": 368
+        },
+        {
+          "le": 250,
+          "count": 103
+        },
+        {
+          "le": 500,
+          "count": 15
+        },
+        {
+          "le": 1000,
+          "count": 2
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 144842752,
+        "heapTotal": 67743744,
+        "heapUsed": 26457848,
+        "external": 2849925,
+        "arrayBuffers": 141993
+      },
+      "cpuMicroseconds": {
+        "user": 22062000,
+        "system": 11781000
+      },
+      "database": {
+        "queryCount": 24580
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 1387,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 15
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:57:35.604Z",
+    "api": {
+      "uptimeSeconds": 70.2329829,
+      "requests": 8431,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 8256,
+        "201": 174,
+        "409": 1
+      },
+      "totalRequestMs": 189308.64319999967,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 40
+        },
+        {
+          "le": 10,
+          "count": 895
+        },
+        {
+          "le": 25,
+          "count": 5701
+        },
+        {
+          "le": 50,
+          "count": 1286
+        },
+        {
+          "le": 100,
+          "count": 381
+        },
+        {
+          "le": 250,
+          "count": 110
+        },
+        {
+          "le": 500,
+          "count": 15
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 168988672,
+        "heapTotal": 98938880,
+        "heapUsed": 36833528,
+        "external": 2997843,
+        "arrayBuffers": 289911
+      },
+      "cpuMicroseconds": {
+        "user": 23125000,
+        "system": 12656000
+      },
+      "database": {
+        "queryCount": 26495
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 1519,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 15
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:57:40.608Z",
+    "api": {
+      "uptimeSeconds": 75.236217,
+      "requests": 9019,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 8831,
+        "201": 187,
+        "409": 1
+      },
+      "totalRequestMs": 200779.92849999975,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 42
+        },
+        {
+          "le": 10,
+          "count": 936
+        },
+        {
+          "le": 25,
+          "count": 6146
+        },
+        {
+          "le": 50,
+          "count": 1361
+        },
+        {
+          "le": 100,
+          "count": 404
+        },
+        {
+          "le": 250,
+          "count": 112
+        },
+        {
+          "le": 500,
+          "count": 15
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 170848256,
+        "heapTotal": 99463168,
+        "heapUsed": 44573048,
+        "external": 3032181,
+        "arrayBuffers": 324249
+      },
+      "cpuMicroseconds": {
+        "user": 24421000,
+        "system": 13250000
+      },
+      "database": {
+        "queryCount": 28306
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 1650,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 15
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:57:45.620Z",
+    "api": {
+      "uptimeSeconds": 80.2503802,
+      "requests": 9708,
+      "activeRequests": 2,
+      "statusCounts": {
+        "200": 9508,
+        "201": 199,
+        "409": 1
+      },
+      "totalRequestMs": 211946.04580000005,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 43
+        },
+        {
+          "le": 10,
+          "count": 1078
+        },
+        {
+          "le": 25,
+          "count": 6619
+        },
+        {
+          "le": 50,
+          "count": 1416
+        },
+        {
+          "le": 100,
+          "count": 422
+        },
+        {
+          "le": 250,
+          "count": 112
+        },
+        {
+          "le": 500,
+          "count": 15
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 182611968,
+        "heapTotal": 167882752,
+        "heapUsed": 63736528,
+        "external": 3075394,
+        "arrayBuffers": 367462
+      },
+      "cpuMicroseconds": {
+        "user": 25781000,
+        "system": 14171000
+      },
+      "database": {
+        "queryCount": 30364
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 1787,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 15
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:57:50.648Z",
+    "api": {
+      "uptimeSeconds": 85.2690772,
+      "requests": 10299,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 10086,
+        "201": 212,
+        "409": 1
+      },
+      "totalRequestMs": 222627.8704000001,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 46
+        },
+        {
+          "le": 10,
+          "count": 1195
+        },
+        {
+          "le": 25,
+          "count": 6992
+        },
+        {
+          "le": 50,
+          "count": 1483
+        },
+        {
+          "le": 100,
+          "count": 452
+        },
+        {
+          "le": 250,
+          "count": 113
+        },
+        {
+          "le": 500,
+          "count": 15
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 226861056,
+        "heapTotal": 168144896,
+        "heapUsed": 25740048,
+        "external": 2833463,
+        "arrayBuffers": 125531
+      },
+      "cpuMicroseconds": {
+        "user": 27406000,
+        "system": 14750000
+      },
+      "database": {
+        "queryCount": 32229
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 1921,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 15
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:57:55.660Z",
+    "api": {
+      "uptimeSeconds": 90.2856143,
+      "requests": 10903,
+      "activeRequests": 5,
+      "statusCounts": {
+        "200": 10678,
+        "201": 224,
+        "409": 1
+      },
+      "totalRequestMs": 235108.87400000033,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 49
+        },
+        {
+          "le": 10,
+          "count": 1295
+        },
+        {
+          "le": 25,
+          "count": 7308
+        },
+        {
+          "le": 50,
+          "count": 1638
+        },
+        {
+          "le": 100,
+          "count": 481
+        },
+        {
+          "le": 250,
+          "count": 114
+        },
+        {
+          "le": 500,
+          "count": 15
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 226127872,
+        "heapTotal": 168931328,
+        "heapUsed": 43851776,
+        "external": 3034740,
+        "arrayBuffers": 326808
+      },
+      "cpuMicroseconds": {
+        "user": 28875000,
+        "system": 15906000
+      },
+      "database": {
+        "queryCount": 34051
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 2051,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "active",
+        "connections": 1
+      },
+      {
+        "state": "idle",
+        "connections": 15
+      },
+      {
+        "state": "idle in transaction",
+        "connections": 1
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:58:00.641Z",
+    "api": {
+      "uptimeSeconds": 95.2711484,
+      "requests": 11576,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 11338,
+        "201": 237,
+        "409": 1
+      },
+      "totalRequestMs": 246972.22710000005,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 51
+        },
+        {
+          "le": 10,
+          "count": 1413
+        },
+        {
+          "le": 25,
+          "count": 7792
+        },
+        {
+          "le": 50,
+          "count": 1682
+        },
+        {
+          "le": 100,
+          "count": 499
+        },
+        {
+          "le": 250,
+          "count": 121
+        },
+        {
+          "le": 500,
+          "count": 15
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 227778560,
+        "heapTotal": 168931328,
+        "heapUsed": 59828736,
+        "external": 3041509,
+        "arrayBuffers": 333577
+      },
+      "cpuMicroseconds": {
+        "user": 30765000,
+        "system": 16750000
+      },
+      "database": {
+        "queryCount": 36170
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 2186,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 17
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:58:05.658Z",
+    "api": {
+      "uptimeSeconds": 100.2823518,
+      "requests": 12163,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 11912,
+        "201": 250,
+        "409": 1
+      },
+      "totalRequestMs": 257013.4591999996,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 58
+        },
+        {
+          "le": 10,
+          "count": 1573
+        },
+        {
+          "le": 25,
+          "count": 8106
+        },
+        {
+          "le": 50,
+          "count": 1767
+        },
+        {
+          "le": 100,
+          "count": 519
+        },
+        {
+          "le": 250,
+          "count": 122
+        },
+        {
+          "le": 500,
+          "count": 15
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 228761600,
+        "heapTotal": 169455616,
+        "heapUsed": 76406896,
+        "external": 3264556,
+        "arrayBuffers": 556624
+      },
+      "cpuMicroseconds": {
+        "user": 32187000,
+        "system": 17328000
+      },
+      "database": {
+        "queryCount": 37978
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 2319,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "active",
+        "connections": 1
+      },
+      {
+        "state": "idle",
+        "connections": 16
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:58:10.666Z",
+    "api": {
+      "uptimeSeconds": 105.292357,
+      "requests": 12855,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 12592,
+        "201": 262,
+        "409": 1
+      },
+      "totalRequestMs": 270704.3526999995,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 65
+        },
+        {
+          "le": 10,
+          "count": 1728
+        },
+        {
+          "le": 25,
+          "count": 8469
+        },
+        {
+          "le": 50,
+          "count": 1901
+        },
+        {
+          "le": 100,
+          "count": 550
+        },
+        {
+          "le": 250,
+          "count": 124
+        },
+        {
+          "le": 500,
+          "count": 15
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 229236736,
+        "heapTotal": 169717760,
+        "heapUsed": 45441136,
+        "external": 3055368,
+        "arrayBuffers": 347436
+      },
+      "cpuMicroseconds": {
+        "user": 33828000,
+        "system": 18468000
+      },
+      "database": {
+        "queryCount": 40082
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 2453,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 17
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:58:15.685Z",
+    "api": {
+      "uptimeSeconds": 110.3095788,
+      "requests": 13440,
+      "activeRequests": 2,
+      "statusCounts": {
+        "200": 13164,
+        "201": 275,
+        "409": 1
+      },
+      "totalRequestMs": 283043.6126999994,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 67
+        },
+        {
+          "le": 10,
+          "count": 1839
+        },
+        {
+          "le": 25,
+          "count": 8799
+        },
+        {
+          "le": 50,
+          "count": 2005
+        },
+        {
+          "le": 100,
+          "count": 580
+        },
+        {
+          "le": 250,
+          "count": 132
+        },
+        {
+          "le": 500,
+          "count": 15
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 229183488,
+        "heapTotal": 170504192,
+        "heapUsed": 51205120,
+        "external": 3008438,
+        "arrayBuffers": 300506
+      },
+      "cpuMicroseconds": {
+        "user": 35375000,
+        "system": 19312000
+      },
+      "database": {
+        "queryCount": 41927
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 2584,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 16
+      },
+      {
+        "state": "idle in transaction",
+        "connections": 1
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:58:20.691Z",
+    "api": {
+      "uptimeSeconds": 115.3127663,
+      "requests": 14028,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 13740,
+        "201": 287,
+        "409": 1
+      },
+      "totalRequestMs": 294119.30789999955,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 69
+        },
+        {
+          "le": 10,
+          "count": 1977
+        },
+        {
+          "le": 25,
+          "count": 9130
+        },
+        {
+          "le": 50,
+          "count": 2090
+        },
+        {
+          "le": 100,
+          "count": 610
+        },
+        {
+          "le": 250,
+          "count": 134
+        },
+        {
+          "le": 500,
+          "count": 15
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 229789696,
+        "heapTotal": 170504192,
+        "heapUsed": 66479152,
+        "external": 3221966,
+        "arrayBuffers": 514034
+      },
+      "cpuMicroseconds": {
+        "user": 36437000,
+        "system": 20296000
+      },
+      "database": {
+        "queryCount": 43718
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 2715,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 17
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:58:25.703Z",
+    "api": {
+      "uptimeSeconds": 120.3325811,
+      "requests": 14565,
+      "activeRequests": 34,
+      "statusCounts": {
+        "200": 14264,
+        "201": 300,
+        "409": 1
+      },
+      "totalRequestMs": 308637.9742999993,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 75
+        },
+        {
+          "le": 10,
+          "count": 2038
+        },
+        {
+          "le": 25,
+          "count": 9402
+        },
+        {
+          "le": 50,
+          "count": 2220
+        },
+        {
+          "le": 100,
+          "count": 671
+        },
+        {
+          "le": 250,
+          "count": 141
+        },
+        {
+          "le": 500,
+          "count": 15
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 229142528,
+        "heapTotal": 171028480,
+        "heapUsed": 69019480,
+        "external": 3079472,
+        "arrayBuffers": 371540
+      },
+      "cpuMicroseconds": {
+        "user": 38281000,
+        "system": 21250000
+      },
+      "database": {
+        "queryCount": 45565
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 2789,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 14
+      },
+      {
+        "state": "idle in transaction",
+        "connections": 3
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:58:30.702Z",
+    "api": {
+      "uptimeSeconds": 125.3270993,
+      "requests": 15160,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 14857,
+        "201": 302,
+        "409": 1
+      },
+      "totalRequestMs": 323234.70129999885,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 79
+        },
+        {
+          "le": 10,
+          "count": 2130
+        },
+        {
+          "le": 25,
+          "count": 9683
+        },
+        {
+          "le": 50,
+          "count": 2407
+        },
+        {
+          "le": 100,
+          "count": 694
+        },
+        {
+          "le": 250,
+          "count": 147
+        },
+        {
+          "le": 500,
+          "count": 17
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 228958208,
+        "heapTotal": 171028480,
+        "heapUsed": 77261752,
+        "external": 3261579,
+        "arrayBuffers": 553647
+      },
+      "cpuMicroseconds": {
+        "user": 39890000,
+        "system": 22312000
+      },
+      "database": {
+        "queryCount": 47145
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 2884,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 17
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:58:35.709Z",
+    "api": {
+      "uptimeSeconds": 130.3375358,
+      "requests": 15685,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 15382,
+        "201": 302,
+        "409": 1
+      },
+      "totalRequestMs": 330302.792399999,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 89
+        },
+        {
+          "le": 10,
+          "count": 2293
+        },
+        {
+          "le": 25,
+          "count": 10015
+        },
+        {
+          "le": 50,
+          "count": 2424
+        },
+        {
+          "le": 100,
+          "count": 696
+        },
+        {
+          "le": 250,
+          "count": 148
+        },
+        {
+          "le": 500,
+          "count": 17
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 229089280,
+        "heapTotal": 171028480,
+        "heapUsed": 66146064,
+        "external": 3075276,
+        "arrayBuffers": 367344
+      },
+      "cpuMicroseconds": {
+        "user": 40546000,
+        "system": 22859000
+      },
+      "database": {
+        "queryCount": 48365
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 2969,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 17
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:58:40.729Z",
+    "api": {
+      "uptimeSeconds": 135.3512876,
+      "requests": 16297,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 15994,
+        "201": 302,
+        "409": 1
+      },
+      "totalRequestMs": 340802.8796999986,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 93
+        },
+        {
+          "le": 10,
+          "count": 2448
+        },
+        {
+          "le": 25,
+          "count": 10357
+        },
+        {
+          "le": 50,
+          "count": 2526
+        },
+        {
+          "le": 100,
+          "count": 705
+        },
+        {
+          "le": 250,
+          "count": 148
+        },
+        {
+          "le": 500,
+          "count": 17
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 228655104,
+        "heapTotal": 171028480,
+        "heapUsed": 69644864,
+        "external": 3163440,
+        "arrayBuffers": 455508
+      },
+      "cpuMicroseconds": {
+        "user": 41656000,
+        "system": 23375000
+      },
+      "database": {
+        "queryCount": 49609
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 3029,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 17
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:58:45.753Z",
+    "api": {
+      "uptimeSeconds": 140.3666704,
+      "requests": 16810,
+      "activeRequests": 2,
+      "statusCounts": {
+        "200": 16507,
+        "201": 302,
+        "409": 1
+      },
+      "totalRequestMs": 347449.61769999814,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 99
+        },
+        {
+          "le": 10,
+          "count": 2609
+        },
+        {
+          "le": 25,
+          "count": 10683
+        },
+        {
+          "le": 50,
+          "count": 2545
+        },
+        {
+          "le": 100,
+          "count": 706
+        },
+        {
+          "le": 250,
+          "count": 148
+        },
+        {
+          "le": 500,
+          "count": 17
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 229908480,
+        "heapTotal": 171814912,
+        "heapUsed": 53505768,
+        "external": 2989366,
+        "arrayBuffers": 281434
+      },
+      "cpuMicroseconds": {
+        "user": 42312000,
+        "system": 23843000
+      },
+      "database": {
+        "queryCount": 50650
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 3076,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 16
+      },
+      {
+        "state": "idle in transaction",
+        "connections": 1
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:58:50.744Z",
+    "api": {
+      "uptimeSeconds": 145.3689474,
+      "requests": 17425,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 17122,
+        "201": 302,
+        "409": 1
+      },
+      "totalRequestMs": 353795.89969999855,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 116
+        },
+        {
+          "le": 10,
+          "count": 2951
+        },
+        {
+          "le": 25,
+          "count": 10937
+        },
+        {
+          "le": 50,
+          "count": 2546
+        },
+        {
+          "le": 100,
+          "count": 707
+        },
+        {
+          "le": 250,
+          "count": 148
+        },
+        {
+          "le": 500,
+          "count": 17
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 229933056,
+        "heapTotal": 171814912,
+        "heapUsed": 56883944,
+        "external": 3046567,
+        "arrayBuffers": 338635
+      },
+      "cpuMicroseconds": {
+        "user": 43000000,
+        "system": 24203000
+      },
+      "database": {
+        "queryCount": 51913
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 3113,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 17
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:58:55.786Z",
+    "api": {
+      "uptimeSeconds": 150.4064447,
+      "requests": 17938,
+      "activeRequests": 18,
+      "statusCounts": {
+        "200": 17635,
+        "201": 302,
+        "409": 1
+      },
+      "totalRequestMs": 359138.73869999876,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 127
+        },
+        {
+          "le": 10,
+          "count": 3260
+        },
+        {
+          "le": 25,
+          "count": 11114
+        },
+        {
+          "le": 50,
+          "count": 2561
+        },
+        {
+          "le": 100,
+          "count": 708
+        },
+        {
+          "le": 250,
+          "count": 148
+        },
+        {
+          "le": 500,
+          "count": 17
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 229101568,
+        "heapTotal": 171552768,
+        "heapUsed": 42906392,
+        "external": 2923705,
+        "arrayBuffers": 215773
+      },
+      "cpuMicroseconds": {
+        "user": 43796000,
+        "system": 24546000
+      },
+      "database": {
+        "queryCount": 52965
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 3137,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "active",
+        "connections": 1
+      },
+      {
+        "state": "idle",
+        "connections": 16
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:59:00.756Z",
+    "api": {
+      "uptimeSeconds": 155.3851919,
+      "requests": 18139,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 17836,
+        "201": 302,
+        "409": 1
+      },
+      "totalRequestMs": 364882.95559999865,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 133
+        },
+        {
+          "le": 10,
+          "count": 3295
+        },
+        {
+          "le": 25,
+          "count": 11177
+        },
+        {
+          "le": 50,
+          "count": 2613
+        },
+        {
+          "le": 100,
+          "count": 753
+        },
+        {
+          "le": 250,
+          "count": 148
+        },
+        {
+          "le": 500,
+          "count": 17
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 228679680,
+        "heapTotal": 171552768,
+        "heapUsed": 58912520,
+        "external": 3038853,
+        "arrayBuffers": 330921
+      },
+      "cpuMicroseconds": {
+        "user": 44328000,
+        "system": 24875000
+      },
+      "database": {
+        "queryCount": 53291
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 3137,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 17
+      }
+    ]
+  },
+  {
+    "at": "2026-12-25T20:59:01.930Z",
+    "api": {
+      "uptimeSeconds": 156.5593069,
+      "requests": 18140,
+      "activeRequests": 1,
+      "statusCounts": {
+        "200": 17837,
+        "201": 302,
+        "409": 1
+      },
+      "totalRequestMs": 364883.38319999864,
+      "latencyBuckets": [
+        {
+          "le": 5,
+          "count": 134
+        },
+        {
+          "le": 10,
+          "count": 3295
+        },
+        {
+          "le": 25,
+          "count": 11177
+        },
+        {
+          "le": 50,
+          "count": 2613
+        },
+        {
+          "le": 100,
+          "count": 753
+        },
+        {
+          "le": 250,
+          "count": 148
+        },
+        {
+          "le": 500,
+          "count": 17
+        },
+        {
+          "le": 1000,
+          "count": 3
+        },
+        {
+          "le": 2500,
+          "count": 0
+        },
+        {
+          "le": 5000,
+          "count": 0
+        },
+        {
+          "le": "Infinity",
+          "count": 0
+        }
+      ],
+      "memory": {
+        "rss": 228679680,
+        "heapTotal": 171552768,
+        "heapUsed": 58956096,
+        "external": 3038853,
+        "arrayBuffers": 330921
+      },
+      "cpuMicroseconds": {
+        "user": 44328000,
+        "system": 24875000
+      },
+      "database": {
+        "queryCount": 53291
+      },
+      "tracking": {
+        "connections": 0,
+        "channels": 0,
+        "publishedEvents": 3137,
+        "snapshotReads": 0,
+        "receivedEvents": 0,
+        "deliveredEvents": 0,
+        "coalescedEvents": 0,
+        "sharedDeliveries": 0,
+        "disconnects": 0,
+        "droppedEvents": 0
+      }
+    },
+    "database": [
+      {
+        "state": "idle",
+        "connections": 16
+      }
+    ]
+  }
+]

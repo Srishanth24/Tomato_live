@@ -94,7 +94,10 @@ export const orderService = {
       include: {
         restaurant: true,
         rider: { include: { user: { select: { name: true } } } },
-        history: { orderBy: { createdAt: 'asc' } },
+        history: {
+          orderBy: { createdAt: 'asc' },
+          select: { previousStatus: true, newStatus: true, createdAt: true }
+        },
         items: { orderBy: { id: 'asc' } },
         mockRefund: true
       }
@@ -151,12 +154,7 @@ export const orderService = {
         prepMinutes: env.PREPARATION_OVERHEAD_MINUTES,
         deliveryMinutes: env.DELIVERY_OVERHEAD_MINUTES
       }),
-      statusHistory: order.history.map((entry) => ({
-        previousStatus: entry.previousStatus,
-        newStatus: entry.newStatus,
-        changedBy: entry.changedBy,
-        createdAt: entry.createdAt
-      }))
+      statusHistory: order.history
     };
   },
   async listCustomer(customerId, page) {

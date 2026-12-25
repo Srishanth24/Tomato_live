@@ -29,13 +29,17 @@ export function requireSessionHeader(req, res, next) {
   next();
 }
 export const register = async (req, res) => {
+  if (!env.ASSESSMENT_MODE) return signup(req, res);
   const user = await authService.register(registerSchema.parse(req.body));
   if (!user) throw new AppError(409, 'REGISTRATION_UNAVAILABLE', 'Could not register with these details.');
   res.status(201).json({ success: true, data: user });
 };
 export const signup = async (req, res) => {
   await authService.register(registerSchema.parse(req.body));
-  res.status(202).json({ success: true, data: { accepted: true } });
+  res
+    .set('Cache-Control', 'no-store')
+    .status(202)
+    .json({ success: true, data: { accepted: true } });
 };
 export const login = async (req, res) => {
   const login = await authService.login(loginSchema.parse(req.body));
@@ -47,16 +51,14 @@ export const refresh = async (req, res) => {
   try {
     const session = await sessionService.rotate(refreshCookie(req));
     storeCookie(res, session);
-    res
-      .set('Cache-Control', 'no-store')
-      .json({
-        success: true,
-        data: {
-          user: session.user,
-          accessToken: authService.createAccessToken(session.user),
-          tokenType: 'Bearer'
-        }
-      });
+    res.set('Cache-Control', 'no-store').json({
+      success: true,
+      data: {
+        user: session.user,
+        accessToken: authService.createAccessToken(session.user),
+        tokenType: 'Bearer'
+      }
+    });
   } catch (error) {
     if (error instanceof AppError && error.code === 'INVALID_SESSION') clearCookie(res);
     throw error;

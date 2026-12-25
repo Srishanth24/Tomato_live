@@ -118,19 +118,23 @@ const queueParameter = (...values) => ({
 });
 const restaurantPath = [pathId('id')];
 const itemPath = [...restaurantPath, pathId('itemId')];
-const row = object({
+const customerRow = object({
   id: text,
   status: orderStatus,
   total: text,
   customerId: text,
   restaurantId: text,
-  riderId: nullable(text),
   paymentStatus,
-  idempotencyKey: text,
   deliveryLatitude: nullable(number),
   deliveryLongitude: nullable(number),
   createdAt: date,
-  updatedAt: date
+  updatedAt: date,
+  estimatedReadyAt: nullable(date)
+});
+const row = object({
+  ...customerRow.properties,
+  riderId: nullable(text),
+  idempotencyKey: text
 });
 const detail = object({
   ...order.properties,
@@ -151,9 +155,7 @@ const detail = object({
   ),
   restaurant: object({ id: text, name: text }),
   rider: nullable(object({ id: text, name: text, location: nullable(location) })),
-  statusHistory: array(
-    object({ previousStatus: orderStatus, newStatus: orderStatus, changedBy: text, createdAt: date })
-  )
+  statusHistory: array(object({ previousStatus: orderStatus, newStatus: orderStatus, createdAt: date }))
 });
 const actor = object({ id: text, token: text });
 const delay = nullable(
@@ -247,6 +249,19 @@ const health = (status) =>
   );
 const riderPath = [pathId('id')];
 const offerPath = [...riderPath, pathId('offerId')];
+const signupAccepted = wrapped(object({ accepted: boolean }));
+const registration = endpoint(
+  'Register a customer',
+  wrapped(object({ ...user.properties, createdAt: date })),
+  {
+    payload: registerSchema,
+    code: 201,
+    statuses: [...bodyErrors, 409, 429, 503]
+  }
+);
+registration.description =
+  'Ordinary deployments acknowledge signup with 202 for new and existing emails. The assessment-mode legacy contract uses 201 or 409.';
+registration.responses[202] = asJson(signupAccepted, 'Generic registration acknowledgement');
 export const openapi = {
   openapi: '3.0.3',
   info: {
@@ -268,19 +283,13 @@ export const openapi = {
     }
   },
   paths: {
-    '/auth/register': {
-      post: endpoint('Register a customer', wrapped(object({ ...user.properties, createdAt: date })), {
-        payload: registerSchema,
-        code: 201,
-        statuses: [...bodyErrors, 409, 429, 503]
-      })
-    },
+    '/auth/register': { post: registration },
     '/auth/signup': {
-      post: endpoint(
-        'Submit a customer registration without disclosing email existence',
-        wrapped(object({ accepted: boolean })),
-        { payload: registerSchema, code: 202, statuses: [...bodyErrors, 429, 503] }
-      )
+      post: endpoint('Submit a customer registration without disclosing email existence', signupAccepted, {
+        payload: registerSchema,
+        code: 202,
+        statuses: [...bodyErrors, 429, 503]
+      })
     },
     '/auth/login': {
       post: endpoint('Sign in and optionally start a browser session', accessSession, {
@@ -445,7 +454,7 @@ export const openapi = {
     },
     '/orders': {
       post: create,
-      get: endpoint('List customer orders', wrapped(array(row)), {
+      get: endpoint('List customer orders', wrapped(array(customerRow)), {
         roles: ['CUSTOMER'],
         statuses: [...authErrors, 400],
         parameters: [
@@ -462,7 +471,7 @@ export const openapi = {
       })
     },
     '/orders/{id}/status': {
-      post: endpoint('Advance or cancel an order', wrapped(row), {
+      post: endpoint('Advance or cancel an order', wrapped({ anyOf: [customerRow, row] }), {
         roles: ['CUSTOMER', 'RESTAURANT'],
         payload: statusSchema,
         parameters: [pathId('id')],
