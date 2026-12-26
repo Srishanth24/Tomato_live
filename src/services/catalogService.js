@@ -47,7 +47,11 @@ async function updateOwned(restaurantId, itemId, userId, data) {
 export const catalogService = {
   restaurants({ limit, after }) {
     return prisma.restaurant.findMany({
-      where: { menuItems: { some: published }, ...(after ? { id: { gt: after } } : {}) },
+      where: {
+        user: { demoSessionId: null },
+        menuItems: { some: published },
+        ...(after ? { id: { gt: after } } : {})
+      },
       orderBy: { id: 'asc' },
       take: limit,
       select: publicRestaurant

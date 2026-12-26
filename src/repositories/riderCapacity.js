@@ -9,11 +9,14 @@ export const pendingReservations = (riderId, now) => ({
 });
 
 // Read-only eligibility for ranking and diagnostics. Assignment always rechecks under a rider lock.
-export async function candidateCapacity(ids) {
+export async function candidateCapacity(ids, demoSessionId = null) {
   if (!ids.length) return { eligibleIds: new Set(), availableIds: [] };
   const filter = { in: ids };
   const [riders, assignments, offers] = await Promise.all([
-    prisma.rider.findMany({ where: { id: filter, isAvailable: true }, select: { id: true, capacity: true } }),
+    prisma.rider.findMany({
+      where: { id: filter, isAvailable: true, user: { demoSessionId } },
+      select: { id: true, capacity: true }
+    }),
     prisma.order.groupBy({ by: ['riderId'], where: activeAssignments(filter), _count: { _all: true } }),
     prisma.dispatchOffer.groupBy({
       by: ['riderId'],

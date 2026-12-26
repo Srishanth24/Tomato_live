@@ -45,8 +45,10 @@ async function applyRefundEvent(tx, order, event, status) {
   return { processed: true, mockRefundStatus };
 }
 
-async function applyEvent(tx, event) {
-  const order = await tx.order.findUnique({ where: { id: event.data.order_id } });
+async function applyEvent(tx, event, interactive = false) {
+  const order = await tx.order.findUnique({
+    where: { id: event.data.order_id, ...(interactive ? {} : { customer: { demoSessionId: null } }) }
+  });
   if (!order || order.paymentStatus === 'SUCCEEDED' || event.type !== 'payment.succeeded') {
     const prior = await tx.payment.findUnique({ where: { providerEventId: event.id } });
     if (prior) return duplicateResult(prior, event);
@@ -71,7 +73,52 @@ async function applyEvent(tx, event) {
 }
 
 export const paymentService = {
+  simulateDemoPayment(orderId, customerId) {
+    return retryTransaction(
+      () =>
+        prisma.$transaction(
+          async (tx) => {
+            // The owned row lock serializes mock payments with each other and status writes.
+            // Read Committed gives the waiter a fresh read of the winner's payment event.
+            await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId} AND "customerId" = ${customerId} FOR UPDATE`;
+            const order = await tx.order.findFirst({
+              where: { id: orderId, customerId, items: { some: {} } },
+              select: {
+                total: true,
+                status: true,
+                paymentStatus: true,
+                customer: { select: { demoSessionId: true } },
+                restaurant: { select: { user: { select: { demoSessionId: true } } } }
+              }
+            });
+            if (
+              !order?.customer.demoSessionId ||
+              order.customer.demoSessionId !== order.restaurant.user.demoSessionId
+            ) {
+              throw new AppError(404, 'ORDER_NOT_FOUND', 'Demo order not found.');
+            }
+            const event = {
+              id: 'interactive-demo:' + orderId,
+              type: 'payment.succeeded',
+              data: { order_id: orderId, amount: Number(order.total) }
+            };
+            if (order.paymentStatus === 'SUCCEEDED') return applyEvent(tx, event, true);
+            if (order.status !== 'PLACED' || order.paymentStatus !== 'PENDING')
+              throw new AppError(
+                409,
+                'DEMO_PAYMENT_UNAVAILABLE',
+                'This demo order is no longer awaiting payment.'
+              );
+            return applyEvent(tx, event, true);
+          },
+          { isolationLevel: 'ReadCommitted' }
+        ),
+      { operation: 'demo_payment', orderId }
+    );
+  },
   async handleEvent(event, { onRetry } = {}) {
+    if (event.id.startsWith('interactive-demo:'))
+      throw new AppError(400, 'PAYMENT_EVENT_RESERVED', 'This provider event ID is reserved.');
     const prior = await prisma.payment.findUnique({ where: { providerEventId: event.id } });
     if (prior) return duplicateResult(prior, event);
     if (!supported.has(event.type)) return { ignored: true };

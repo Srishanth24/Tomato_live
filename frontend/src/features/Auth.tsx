@@ -53,7 +53,9 @@ export function Auth({ onLogin, demo }: { onLogin: (session: Session) => void; d
   return (
     <main className="auth">
       <section className="auth-panel">
-        <Brand />
+        <a href="/" aria-label="Tomato Live home">
+          <Brand />
+        </a>
         <div className="auth-inner">
           <h1>{register ? 'Create an account' : 'Welcome back.'}</h1>
           <p>

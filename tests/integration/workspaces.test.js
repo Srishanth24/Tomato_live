@@ -119,11 +119,19 @@ test('only an operator provisions operational profiles and overview returns aggr
     .post('/api/auth/login')
     .send({ email: body.email, password: body.password });
   assert.equal(login.body.data.user.role, 'RIDER');
-  assert.deepEqual(Object.keys((await overview(operator)).body.data.orderCounts).sort(), [
+  const beforeOffline = (await overview(operator)).body.data;
+  assert.deepEqual(Object.keys(beforeOffline.orderCounts).sort(), [
     'DELIVERED',
     'PLACED',
     'READY'
   ]);
+  await prisma.rider.update({ where: { id: home.rider.id }, data: { isAvailable: false } });
+  const afterOffline = (await overview(operator)).body.data;
+  assert.equal(afterOffline.availableRiders, beforeOffline.availableRiders - 1);
+  assert.equal(afterOffline.availableRiderSlots, beforeOffline.availableRiderSlots - home.rider.capacity);
+  assert.equal(afterOffline.occupiedRiderSlots, beforeOffline.occupiedRiderSlots - 1);
+  assert.equal(afterOffline.activeDeliveries, beforeOffline.activeDeliveries);
+  assert.equal(afterOffline.exhaustedReady, afterOffline.dispatchEscalations.length);
 });
 
 after(async () => {

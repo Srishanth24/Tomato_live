@@ -648,6 +648,14 @@ function ManagedMenu({ token, restaurant }: { token: string; restaurant: string 
   );
 }
 
+const kitchenStages: { label: string; statuses: Status[] }[] = [
+  { label: 'Incoming', statuses: ['PLACED'] },
+  { label: 'Preparing', statuses: ['ACCEPTED'] },
+  { label: 'Ready for pickup', statuses: ['READY'] },
+  { label: 'With rider', statuses: ['PICKED_UP'] },
+  { label: 'Closed', statuses: ['DELIVERED', 'CANCELLED'] }
+];
+
 export function RestaurantPage({ token }: { token: string }) {
   const [queue, setQueue] = useState('active'),
     [selected, setSelected] = useState<string>();
@@ -671,35 +679,58 @@ export function RestaurantPage({ token }: { token: string }) {
       <div className="workspace-grid">
         <Card>
           <SectionHead title="Kitchen orders" />
-          <Field label="Order queue">
-            <select
-              value={queue}
-              onChange={(event) => {
-                setQueue(event.target.value);
-                setSelected(undefined);
-              }}
-            >
-              <option value="active">All active orders</option>
-              <option value="paid">Paid orders</option>
-              <option value="history">Order history</option>
-            </select>
-          </Field>
+          <div className="queue-tabs" role="group" aria-label="Order queue">
+            {[
+              ['active', 'Active'],
+              ['paid', 'Paid'],
+              ['history', 'History']
+            ].map(([value, label]) => (
+              <Button
+                key={value}
+                type="button"
+                variant={queue === value ? 'default' : 'outline'}
+                aria-pressed={queue === value}
+                onClick={() => {
+                  setQueue(value);
+                  setSelected(undefined);
+                }}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
           <ErrorNotice error={orders.error} />
           {orders.isPending && <p role="status">Loading orders…</p>}
           {!orders.isPending && !orders.error && !rows.length && (
             <Empty title="Queue is empty">Orders from your restaurant will appear here.</Empty>
           )}
-          {rows.map((order) => (
-            <button
-              key={order.id}
-              className="order-item"
-              onClick={() => setSelected(order.id)}
-              aria-pressed={order.id === selected}
-            >
-              <strong>#{order.id.slice(-8)}</strong> <Badge value={order.status} />{' '}
-              <Badge value={order.paymentStatus} />
-            </button>
-          ))}
+          {kitchenStages.map(({ label, statuses }) => {
+            const stage = rows.filter((order) => statuses.includes(order.status));
+            return stage.length ? (
+              <section className="order-list kitchen-stage" key={label} aria-label={label}>
+                <h3>{label}</h3>
+                {stage.map((order) => (
+                  <button
+                    key={order.id}
+                    className="order-item"
+                    onClick={() => setSelected(order.id)}
+                    aria-pressed={order.id === selected}
+                  >
+                    <span className="order-main">
+                      <strong>#{order.id.slice(-8)}</strong>
+                      <small>
+                        {order.items?.map((item) => item.quantity + ' × ' + item.name).join(', ') || 'Order'}
+                      </small>
+                    </span>
+                    <span className="order-side">
+                      <Badge value={order.status} />
+                      <Badge value={order.paymentStatus} />
+                    </span>
+                  </button>
+                ))}
+              </section>
+            ) : null;
+          })}
           {orders.hasNextPage && (
             <Button variant="outline" onClick={() => void orders.fetchNextPage()}>
               More orders
@@ -772,6 +803,14 @@ export function RiderPage({ token, scope }: { token: string; scope: string }) {
       )}
       <Card>
         <SectionHead title="Your deliveries" />
+        {rider && queue === 'active' && orders.data && (
+          <p className="capacity-indicator">
+            <strong>
+              {rows.length} / {rider.capacity}
+            </strong>{' '}
+            assignment slots in use
+          </p>
+        )}
         <Field label="Delivery queue">
           <select value={queue} onChange={(event) => setQueue(event.target.value)}>
             <option value="active">Active assignments</option>

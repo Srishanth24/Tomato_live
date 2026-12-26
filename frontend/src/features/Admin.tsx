@@ -14,6 +14,7 @@ export function AdminPage({ token }: { token: string }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>(),
     [notice, setNotice] = useState('');
+  const total = Object.values(overview.data?.orderCounts ?? {}).reduce((sum, count) => sum + count, 0);
   async function perform(action: () => Promise<void>) {
     setBusy(true);
     setError(null);
@@ -59,20 +60,48 @@ export function AdminPage({ token }: { token: string }) {
       />
       <ErrorNotice error={overview.error || error} />
       {notice && <p role="status">{notice}</p>}
+      {overview.data && (
+        <dl className="operations-stats">
+          <div>
+            <dt>Total orders</dt>
+            <dd>{total}</dd>
+          </div>
+          <div>
+            <dt>Active deliveries</dt>
+            <dd>{overview.data.activeDeliveries}</dd>
+          </div>
+          <div>
+            <dt>Available riders</dt>
+            <dd>{overview.data.availableRiders}</dd>
+          </div>
+          <div>
+            <dt>Occupied / available rider slots</dt>
+            <dd>
+              {overview.data.occupiedRiderSlots} / {overview.data.availableRiderSlots}
+            </dd>
+          </div>
+          <div>
+            <dt>Unassigned READY</dt>
+            <dd>{overview.data.unassignedReady}</dd>
+          </div>
+          <div>
+            <dt>Exhausted READY</dt>
+            <dd>{overview.data.exhaustedReady}</dd>
+          </div>
+        </dl>
+      )}
       <div className="workspace-grid">
         <Card>
           <SectionHead title="Dispatch overview" />
           {overview.isPending && <p role="status">Loading operations…</p>}
           {overview.data && (
             <>
-              <p>
-                {overview.data.unassignedReady} ready orders awaiting assignment ·{' '}
-                {overview.data.availableRiders} riders marked available.
-              </p>
-              <ul>
+              <ul className="distribution" aria-label="Order status distribution">
                 {Object.entries(overview.data.orderCounts).map(([status, count]) => (
                   <li key={status}>
-                    {status}: {count}
+                    <span>{status.replaceAll('_', ' ')}</span>
+                    <meter min={0} max={Math.max(total, 1)} value={count} aria-label={status + ' orders'} />
+                    <strong>{count}</strong>
                   </li>
                 ))}
               </ul>

@@ -392,6 +392,10 @@ export const openapi = {
             orderCounts: { type: 'object', additionalProperties: { type: 'integer' } },
             unassignedReady: { type: 'integer' },
             availableRiders: { type: 'integer' },
+            activeDeliveries: { type: 'integer' },
+            availableRiderSlots: { type: 'integer' },
+            occupiedRiderSlots: { type: 'integer' },
+            exhaustedReady: { type: 'integer' },
             dispatchEscalations: array(
               object({ id: text, dispatchExhaustedAt: date, dispatchExhaustionReason: text })
             )
@@ -558,6 +562,62 @@ export const openapi = {
       )
     },
     '/payments/webhook': { post: signed },
+    '/demo': {
+      get: endpoint(
+        'Check if the isolated interactive demo is enabled',
+        wrapped(object({ enabled: boolean }))
+      )
+    },
+    '/demo/session': {
+      post: {
+        ...endpoint(
+          'Start one isolated synthetic session with its own kitchen menu',
+          wrapped(
+            object({
+              riders: array(object({ ...actor.properties, capacity: { type: 'integer' } })),
+              restaurants: array(actor),
+              customers: array(actor)
+            })
+          ),
+          { code: 201, statuses: [...bodyErrors, 404, 429, 503] }
+        ),
+        requestBody: {
+          required: false,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                additionalProperties: false,
+                properties: { scenario: { ...text, enum: ['guided', 'capacity'], default: 'guided' } }
+              }
+            }
+          }
+        }
+      }
+    },
+    '/demo/rate-limit': {
+      get: endpoint(
+        'Exercise the synthetic customer’s independent demo rate-limit bucket',
+        wrapped(object({ allowed: boolean })),
+        { roles: ['CUSTOMER'], statuses: [...authErrors, 404, 429, 503] }
+      )
+    },
+    '/demo/orders/{id}/payment': {
+      post: endpoint(
+        'Record a mock payment for an owned synthetic order at its stored total',
+        wrapped({
+          oneOf: [
+            object({ processed: { ...boolean, enum: [true] } }),
+            object({ duplicate: { ...boolean, enum: [true] } })
+          ]
+        }),
+        {
+          roles: ['CUSTOMER'],
+          parameters: [pathId('id')],
+          statuses: [...authErrors, ...bodyErrors, 404, 409, 429, 503]
+        }
+      )
+    },
     '/eval/actors': {
       post: endpoint(
         'Provision synthetic assessment actors when enabled',

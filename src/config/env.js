@@ -37,6 +37,10 @@ const schema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+  ENABLE_INTERACTIVE_DEMO: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   RATE_LIMIT_EVAL_MAX: z.coerce.number().int().min(1).max(10).default(3),
   RATE_LIMIT_EVAL_WINDOW_SECONDS: z.coerce.number().int().min(60).max(3600).default(300),
   RATE_LIMIT_LOGIN_MAX: z.coerce.number().int().positive().default(30),
@@ -69,6 +73,9 @@ if (!parsed.success)
     `Invalid environment configuration: ${parsed.error.issues.map((i) => i.path.join('.') + ' ' + i.message).join('; ')}`
   );
 export const env = parsed.data;
+if (env.ENABLE_INTERACTIVE_DEMO && !(env.ASSESSMENT_MODE && env.ENABLE_EVAL_ACTORS)) {
+  throw new Error('Interactive demo requires isolated ASSESSMENT_MODE and ENABLE_EVAL_ACTORS.');
+}
 if (!['postgres:', 'postgresql:'].includes(new URL(env.DATABASE_URL).protocol))
   throw new Error('DATABASE_URL must use PostgreSQL.');
 if (!['redis:', 'rediss:'].includes(new URL(env.REDIS_URL).protocol))

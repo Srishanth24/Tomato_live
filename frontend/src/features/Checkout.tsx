@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, readStorage, saveStorage, type MenuItem } from '../api';
+import { api, readStorage, saveStorage, type MenuItem, type OrderInput, type Point } from '../api';
 import { pointOf, submissionIntent } from '../orderIntent';
 import { amount, Empty, ErrorNotice, Field } from '../components/common';
 import { Button, Input } from '../components/ui/primitives';
@@ -11,17 +11,19 @@ const nextPage = (rows: { id: string }[]) => (rows.length === 20 ? rows.at(-1)?.
 export function Checkout({
   token,
   scope,
+  demo,
   onCreated
 }: {
   token: string;
   scope: string;
-  onCreated: (id: string, total: number) => void;
+  demo?: { restaurantId: string; destination: Point };
+  onCreated: (id: string, total: number, request: { body: OrderInput; key: string }) => void;
 }) {
   const cache = useQueryClient();
-  const [restaurant, setRestaurant] = useState('');
+  const [restaurant, setRestaurant] = useState(demo?.restaurantId ?? '');
   const [cart, setCart] = useState<Record<string, { item: MenuItem; quantity: number }>>({});
-  const [lat, setLat] = useState('');
-  const [lng, setLng] = useState('');
+  const [lat, setLat] = useState(demo ? String(demo.destination.latitude) : '');
+  const [lng, setLng] = useState(demo ? String(demo.destination.longitude) : '');
   const [mapOpen, setMapOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
@@ -29,11 +31,17 @@ export function Checkout({
     queryKey: ['restaurants'],
     queryFn: ({ pageParam, signal }) => api.restaurants(pageParam, signal),
     initialPageParam: undefined as string | undefined,
-    getNextPageParam: nextPage
+    getNextPageParam: nextPage,
+    enabled: !demo
+  });
+  const demoRestaurant = useQuery({
+    queryKey: ['restaurants', demo?.restaurantId],
+    enabled: !!demo,
+    queryFn: ({ signal }) => api.restaurant(demo!.restaurantId, signal)
   });
   const detail = useQuery({
     queryKey: ['restaurants', restaurant],
-    enabled: !!restaurant,
+    enabled: !!restaurant && !demo,
     queryFn: ({ signal }) => api.restaurant(restaurant, signal)
   });
   const menu = useInfiniteQuery({
@@ -43,7 +51,12 @@ export function Checkout({
     initialPageParam: undefined as string | undefined,
     getNextPageParam: nextPage
   });
-  const choices = restaurants.data?.pages.flat() ?? [];
+  const choices = demo
+    ? demoRestaurant.data
+      ? [demoRestaurant.data]
+      : []
+    : (restaurants.data?.pages.flat() ?? []);
+  const discovering = demo ? demoRestaurant.isPending : restaurants.isPending;
   const items = menu.data?.pages.flat() ?? [];
   const lines = Object.values(cart);
   const estimate =
@@ -82,7 +95,7 @@ export function Checkout({
     try {
       const order = await api.create(token, body, intent.key);
       saveStorage(storageKey, null);
-      onCreated(order.id, Number(order.total));
+      onCreated(order.id, Number(order.total), { body, key: intent.key });
     } catch (reason) {
       setError(reason);
       void cache.invalidateQueries({ queryKey: ['menu', restaurant] });
@@ -93,9 +106,13 @@ export function Checkout({
 
   return (
     <form className="form-stack" onSubmit={submit}>
-      <ErrorNotice error={restaurants.error || detail.error || menu.error || error} />
-      {restaurants.isPending && <p role="status">Loading restaurants…</p>}
-      {!restaurants.isPending && !restaurants.error && !choices.length && (
+      <ErrorNotice error={restaurants.error || demoRestaurant.error || detail.error || menu.error || error} />
+      {discovering && (
+        <p className="skeleton-line" role="status">
+          Loading restaurants…
+        </p>
+      )}
+      {!discovering && !(demoRestaurant.error || restaurants.error) && !choices.length && (
         <Empty title="No restaurants available">
           Restaurants appear when their menu has available items.
         </Empty>
@@ -133,21 +150,33 @@ export function Checkout({
       )}
       {restaurant && (
         <>
-          <h3>{detail.data?.name ?? 'Restaurant menu'}</h3>
+          <h3>{detail.data?.name ?? demoRestaurant.data?.name ?? 'Restaurant menu'}</h3>
           {menu.isPending && <p role="status">Loading menu…</p>}
           {!menu.isPending && !menu.error && !items.length && (
             <Empty title="No menu items available">Choose another restaurant or check back later.</Empty>
           )}
           {items.map((item) => (
-            <div className="order-item" key={item.id}>
+            <div className="order-item menu-item" key={item.id}>
+              {demo && item.name === 'Tomato masala bowl' && (
+                <img className="menu-photo" src="/images/tomato-masala.jpg" alt="" width="104" height="80" />
+              )}
               <span className="order-main">
                 <strong>{item.name}</strong>
                 <small>{item.description}</small>
                 <span>{amount(item.price)}</span>
               </span>
-              <label>
-                {item.name} quantity{' '}
+              <div className="quantity-control">
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-label={'Remove one ' + item.name}
+                  disabled={busy || !cart[item.id]?.quantity}
+                  onClick={() => quantity(item, (cart[item.id]?.quantity ?? 0) - 1)}
+                >
+                  −
+                </Button>
                 <Input
+                  aria-label={item.name + ' quantity'}
                   type="number"
                   min={0}
                   max={50}
@@ -156,7 +185,16 @@ export function Checkout({
                   value={cart[item.id]?.quantity ?? 0}
                   onChange={(event) => quantity(item, Number(event.target.value))}
                 />
-              </label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-label={'Add one ' + item.name}
+                  disabled={busy || (cart[item.id]?.quantity ?? 0) >= 50}
+                  onClick={() => quantity(item, (cart[item.id]?.quantity ?? 0) + 1)}
+                >
+                  +
+                </Button>
+              </div>
             </div>
           ))}
           {menu.hasNextPage && (
@@ -184,36 +222,42 @@ export function Checkout({
           <p>
             Estimated total <strong>{amount(estimate)}</strong>. Final prices are calculated at checkout.
           </p>
-          <Button type="button" variant="outline" onClick={() => setMapOpen(!mapOpen)}>
-            {mapOpen ? 'Hide map' : 'Choose delivery point on map'}
-          </Button>
-          {mapOpen && (
-            <DeliveryMap
-              point={pointOf(lat, lng)}
-              onPick={(point) => {
-                setLat(String(point.latitude));
-                setLng(String(point.longitude));
-              }}
-            />
+          {demo ? (
+            <p className="muted">Delivery uses a synthetic destination near the test kitchen.</p>
+          ) : (
+            <>
+              <Button type="button" variant="outline" onClick={() => setMapOpen(!mapOpen)}>
+                {mapOpen ? 'Hide map' : 'Choose delivery point on map'}
+              </Button>
+              {mapOpen && (
+                <DeliveryMap
+                  point={pointOf(lat, lng)}
+                  onPick={(point) => {
+                    setLat(String(point.latitude));
+                    setLng(String(point.longitude));
+                  }}
+                />
+              )}
+              <div className="form-grid">
+                <Field label="Latitude">
+                  <Input
+                    value={lat}
+                    inputMode="decimal"
+                    required
+                    onChange={(event) => setLat(event.target.value)}
+                  />
+                </Field>
+                <Field label="Longitude">
+                  <Input
+                    value={lng}
+                    inputMode="decimal"
+                    required
+                    onChange={(event) => setLng(event.target.value)}
+                  />
+                </Field>
+              </div>
+            </>
           )}
-          <div className="form-grid">
-            <Field label="Latitude">
-              <Input
-                value={lat}
-                inputMode="decimal"
-                required
-                onChange={(event) => setLat(event.target.value)}
-              />
-            </Field>
-            <Field label="Longitude">
-              <Input
-                value={lng}
-                inputMode="decimal"
-                required
-                onChange={(event) => setLng(event.target.value)}
-              />
-            </Field>
-          </div>
           <Button type="submit" disabled={busy}>
             {busy ? 'Placing order…' : 'Place order'}
           </Button>

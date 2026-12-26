@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import { prisma } from '../config/prisma.js';
 import { AppError } from '../errors/AppError.js';
+import { activeAssignments, pendingReservations } from '../repositories/riderCapacity.js';
 
 const restaurant = { id: true, name: true, latitude: true, longitude: true };
 const rider = { id: true, capacity: true, isAvailable: true };
@@ -107,12 +108,32 @@ export const workspaceService = {
     }
   },
   async overview() {
-    const [orders, unassignedReady, availableRiders, dispatchEscalations] = await Promise.all([
+    const unassigned = { status: 'READY', riderId: null };
+    const exhausted = { ...unassigned, dispatchExhaustedAt: { not: null } };
+    const available = { rider: { isAvailable: true } };
+    const [
+      orders,
+      unassignedReady,
+      fleet,
+      activeDeliveries,
+      assignedAvailable,
+      reserved,
+      exhaustedReady,
+      dispatchEscalations
+    ] = await Promise.all([
       prisma.order.groupBy({ by: ['status'], _count: { _all: true } }),
-      prisma.order.count({ where: { status: 'READY', riderId: null } }),
-      prisma.rider.count({ where: { isAvailable: true } }),
+      prisma.order.count({ where: unassigned }),
+      prisma.rider.aggregate({
+        where: { isAvailable: true },
+        _count: { _all: true },
+        _sum: { capacity: true }
+      }),
+      prisma.order.count({ where: activeAssignments({ not: null }) }),
+      prisma.order.count({ where: { ...activeAssignments({ not: null }), ...available } }),
+      prisma.dispatchOffer.count({ where: { ...pendingReservations(undefined, new Date()), ...available } }),
+      prisma.order.count({ where: exhausted }),
       prisma.order.findMany({
-        where: { status: 'READY', riderId: null, dispatchExhaustedAt: { not: null } },
+        where: exhausted,
         orderBy: { dispatchExhaustedAt: 'asc' },
         take: 50,
         select: { id: true, dispatchExhaustedAt: true, dispatchExhaustionReason: true }
@@ -121,7 +142,11 @@ export const workspaceService = {
     return {
       orderCounts: Object.fromEntries(orders.map((row) => [row.status, row._count._all])),
       unassignedReady,
-      availableRiders,
+      availableRiders: fleet._count._all,
+      activeDeliveries,
+      availableRiderSlots: fleet._sum.capacity ?? 0,
+      occupiedRiderSlots: assignedAvailable + reserved,
+      exhaustedReady,
       dispatchEscalations
     };
   }

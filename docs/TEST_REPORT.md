@@ -1,5 +1,21 @@
 # Test report
 
+## Demo Center verification
+
+The evaluator-center candidate passed **100 backend tests and 14 frontend tests**. The backend reported zero failures and zero skips, with all seven migrations applied to isolated PostgreSQL. A focused real PostgreSQL and Redis run passed all nine demo and workspace tests. Linters, Prettier, TypeScript, the production frontend build and the OpenAPI 3.0.3 validator passed.
+
+The real Docker/Nginx browser walkthrough exercised desktop checkout replay, auth and state conflicts, mock payment replay, concurrent offer acceptance, SSE, grounded fallback answers and the isolated rate-limit bucket. The mobile run demonstrated that the one-slot rider could receive the second order after completing the first and the API rejected a third order. The final automated guided runs took 26 seconds at 1440px and 20 seconds at 390px. A separate browser session left the nearer rider's offer unaccepted until expiry, observed HTTP 409 on late acceptance and received the replacement offer for Rider 2. The browser used actual server timers and synthetic data. [Browser smoke source](../frontend/scripts/smoke.mjs) · [Demo Center guide](DEMO_SCRIPT.md).
+
+The landing page reports the [previous local evaluator benchmark](PERFORMANCE_REPORT.md#final-release-evaluator-repeat). The new browser checks did not repeat that 300-order workload or exercise an external LLM provider.
+
+## Interactive demo verification
+
+The isolated regression run passed **99 backend tests**, with zero failures and zero skips. The frontend passed **13 tests**. Prisma validated and generated its client, seven migrations applied to a fresh PostgreSQL database, and both linters, Prettier, TypeScript, OpenAPI validation and the production frontend build passed.
+
+The demo integration tests covered disabled flags, the shared actor-provisioning limit, cross-session checkout and payment rejection, one-order enforcement under concurrent checkout, deterministic payment replay under concurrent requests, and rider isolation in mixed nearby candidates. The original actor and rider offer response tests also ran. [Demo integration tests](../tests/integration/demo.test.js).
+
+The production Docker smoke exercised the guided walkthrough at 1440px and 390px through Nginx. It paid and dispatched synthetic server-priced orders, received live tracking, asked both assessment support questions, and completed pickup and delivery. It exercised ordinary menu publication and checkout, restaurant preparation, rider history, session refresh, signed payment replay, late acceptance rejection and the disabled-demo route. The browser answers used deterministic fallback on real order records. This run used no external LLM key or public host. [Walkthrough and reproduction](DEMO_SCRIPT.md) · [Browser smoke source](../frontend/scripts/smoke.mjs).
+
 ## Final release verification
 
 The final local backend run passed **96/96** tests in 161.5 seconds with zero failures and zero skips. The harness deployed all six committed migrations to a disposable PostgreSQL database. Redis data and queues used the isolated test configuration. The frontend passed **10/10** tests and built with TypeScript and Vite. Prisma validation and client generation, both lint checks, Prettier, and OpenAPI 3.0.3 validation passed.

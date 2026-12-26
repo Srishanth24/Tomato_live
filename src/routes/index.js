@@ -26,6 +26,14 @@ import { askSupport } from '../controllers/supportController.js';
 import { getOrder } from '../controllers/orderController.js';
 import { evalActorsGate, createActors } from '../controllers/evalController.js';
 import {
+  demoAvailability,
+  demoGate,
+  demoRateProbe,
+  payDemoOrder,
+  requireDemoCustomer,
+  startDemo
+} from '../controllers/demoController.js';
+import {
   archiveMenuItem,
   createMenuItem,
   getRestaurant,
@@ -45,6 +53,11 @@ import {
   updatePreparation
 } from '../controllers/workspaceController.js';
 const router = Router();
+const actorLimit = rateLimit({
+  name: 'eval-actors',
+  max: env.RATE_LIMIT_EVAL_MAX,
+  windowMs: env.RATE_LIMIT_EVAL_WINDOW_SECONDS * 1000
+});
 const registrationLimit = rateLimit({
   name: 'register',
   max: env.RATE_LIMIT_REGISTER_MAX,
@@ -115,14 +128,24 @@ router.post(
   }),
   askSupport
 );
+router.post('/eval/actors', evalActorsGate, actorLimit, createActors);
+router.get('/demo', demoAvailability);
+router.post('/demo/session', demoGate, actorLimit, startDemo);
+router.get(
+  '/demo/rate-limit',
+  demoGate,
+  authenticate,
+  allowRoles('CUSTOMER'),
+  requireDemoCustomer,
+  rateLimit({ name: 'demo-probe', max: 2, windowMs: 60_000, key: (req) => req.user.id }),
+  demoRateProbe
+);
 router.post(
-  '/eval/actors',
-  evalActorsGate,
-  rateLimit({
-    name: 'eval-actors',
-    max: env.RATE_LIMIT_EVAL_MAX,
-    windowMs: env.RATE_LIMIT_EVAL_WINDOW_SECONDS * 1000
-  }),
-  createActors
+  '/demo/orders/:id/payment',
+  demoGate,
+  authenticate,
+  allowRoles('CUSTOMER'),
+  rateLimit({ name: 'demo-payment', max: 6, windowMs: 60_000, key: (req) => req.user.id }),
+  payDemoOrder
 );
 export default router;

@@ -20,7 +20,12 @@ async function eligibleRiderCount(order) {
     order.restaurant.longitude,
     env.DISPATCH_RADIUS_KM
   );
-  return (await candidateCapacity(nearby.map((row) => row.riderId))).eligibleIds.size;
+  return (
+    await candidateCapacity(
+      nearby.map((row) => row.riderId),
+      order.customer.demoSessionId
+    )
+  ).eligibleIds.size;
 }
 
 export const delayClassificationService = {
@@ -30,6 +35,7 @@ export const delayClassificationService = {
       where: { id: orderId, customerId },
       include: {
         restaurant: true,
+        customer: { select: { demoSessionId: true } },
         history: { orderBy: { createdAt: 'asc' } },
         dispatchOutbox: { orderBy: { createdAt: 'desc' }, take: 1 },
         offers: { where: { status: 'PENDING' }, orderBy: { createdAt: 'desc' }, take: 1 }

@@ -1,3 +1,5 @@
+import { recordDemoRequest } from './demoInspection';
+
 export type Role = 'CUSTOMER' | 'RESTAURANT' | 'RIDER' | 'ADMIN';
 export type Status = 'PLACED' | 'ACCEPTED' | 'READY' | 'PICKED_UP' | 'DELIVERED' | 'CANCELLED';
 export type Payment = 'PENDING' | 'SUCCEEDED' | 'FAILED';
@@ -58,7 +60,8 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     message: string,
-    public retryAfterMs = 0
+    public retryAfterMs = 0,
+    public requestId?: string
   ) {
     super(message);
   }
@@ -86,7 +89,8 @@ export async function check(response: Response) {
         503: 'A service is temporarily unavailable.'
       }[response.status] ||
       'The server could not complete the request.',
-    delay
+    delay,
+    response.headers.get('X-Request-Id') ?? undefined
   );
 }
 type Options = {
@@ -99,23 +103,29 @@ type Options = {
 };
 async function request<T>(path: string, options: Options = {}): Promise<T> {
   const deadline = AbortSignal.timeout(18000);
+  const method = options.method || (options.body ? 'POST' : 'GET');
+  const started = performance.now();
+  let status = 0;
+  let result: unknown;
   try {
-    const response = await check(
-      await fetch(base + path, {
-        method: options.method || (options.body ? 'POST' : 'GET'),
-        headers: {
-          ...(options.token ? { Authorization: 'Bearer ' + options.token } : {}),
-          ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-          ...(options.key ? { 'Idempotency-Key': options.key } : {}),
-          ...(options.session ? { 'X-Tomato-Session': '1' } : {})
-        },
-        credentials: options.session ? 'include' : 'same-origin',
-        body: options.body ? JSON.stringify(options.body) : undefined,
-        signal: options.signal ? AbortSignal.any([deadline, options.signal]) : deadline
-      })
-    );
-    return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+    const response = await fetch(base + path, {
+      method,
+      headers: {
+        ...(options.token ? { Authorization: 'Bearer ' + options.token } : {}),
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.key ? { 'Idempotency-Key': options.key } : {}),
+        ...(options.session ? { 'X-Tomato-Session': '1' } : {})
+      },
+      credentials: options.session ? 'include' : 'same-origin',
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      signal: options.signal ? AbortSignal.any([deadline, options.signal]) : deadline
+    });
+    status = response.status;
+    await check(response);
+    result = response.status === 204 ? undefined : await response.json();
+    return result as T;
   } catch (error) {
+    if (error instanceof ApiError) result = { error: { code: error.code } };
     if (error instanceof ApiError && error.status === 401 && options.token)
       window.dispatchEvent(new CustomEvent('tomato:expired', { detail: options.token }));
     if (error instanceof ApiError || options.signal?.aborted) throw error;
@@ -126,6 +136,8 @@ async function request<T>(path: string, options: Options = {}): Promise<T> {
         ? 'The request timed out. Try again.'
         : 'Could not reach the API. Check the connection and try again.'
     );
+  } finally {
+    if (!options.signal?.aborted) recordDemoRequest(method, path, status, started, result);
   }
 }
 const data = async <T>(path: string, options?: Options) =>
@@ -136,6 +148,15 @@ async function withSessionLock<T>(work: () => Promise<T>): Promise<T> {
 }
 let refreshInFlight: Promise<Session> | undefined;
 export const api = {
+  demoAvailable: (signal?: AbortSignal) => data<{ enabled: boolean }>('/demo', { signal }),
+  startDemo: (scenario: 'guided' | 'capacity' = 'guided') =>
+    data<Actors>('/demo/session', { body: { scenario } }),
+  demoRateProbe: (token: string) => data<{ allowed: boolean }>('/demo/rate-limit', { token }),
+  payDemo: (token: string, order: string) =>
+    data<{ processed?: boolean; duplicate?: boolean }>('/demo/orders/' + id(order) + '/payment', {
+      token,
+      method: 'POST'
+    }),
   restaurants: (after: string | undefined, signal?: AbortSignal) =>
     data<RestaurantProfile[]>('/restaurants?limit=20' + (after ? '&after=' + id(after) : ''), { signal }),
   restaurant: (restaurant: string, signal?: AbortSignal) =>
@@ -184,6 +205,10 @@ export const api = {
       orderCounts: Record<string, number>;
       unassignedReady: number;
       availableRiders: number;
+      activeDeliveries: number;
+      availableRiderSlots: number;
+      occupiedRiderSlots: number;
+      exhaustedReady: number;
       dispatchEscalations: { id: string; dispatchExhaustedAt: string; dispatchExhaustionReason: string }[];
     }>('/admin/overview', { token, signal }),
   retryDispatch: (token: string, order: string) =>

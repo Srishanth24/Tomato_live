@@ -35,6 +35,12 @@ export function ErrorNotice({ error }: { error: unknown }) {
       <AlertCircle size={17} />
       <div>
         {error instanceof Error ? error.message : 'Something went wrong.'}
+        {error instanceof ApiError && error.status >= 500 && (
+          <div>
+            HTTP {error.status} · {error.code}
+            {error.requestId ? ' · Request ' + error.requestId : ''}
+          </div>
+        )}
         {error instanceof ApiError && error.status === 429 && error.retryAfterMs > 0 && (
           <div>Retry in about {Math.ceil(error.retryAfterMs / 1000)} seconds.</div>
         )}

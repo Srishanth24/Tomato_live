@@ -1,4 +1,5 @@
 import { ApiError, base, check, type Point, type Status } from './api';
+import { recordDemoRequest } from './demoInspection';
 export type TrackingEvent = {
   type: 'order.snapshot' | 'rider.location' | 'order.status' | 'rider.assigned' | 'heartbeat';
   order_id?: string;
@@ -61,12 +62,14 @@ export function connectTracking(order: string, token: string, callbacks: Callbac
     refreshDeadline(12000);
     callbacks.state(attempt ? 'Reconnecting' : 'Connecting');
     try {
-      const res = await check(
-        await fetch(base + '/orders/' + encodeURIComponent(order) + '/track', {
-          headers: { Authorization: 'Bearer ' + token, Accept: 'text/event-stream' },
-          signal
-        })
-      );
+      const path = '/orders/' + encodeURIComponent(order) + '/track';
+      const started = performance.now();
+      const response = await fetch(base + path, {
+        headers: { Authorization: 'Bearer ' + token, Accept: 'text/event-stream' },
+        signal
+      });
+      recordDemoRequest('GET', path, response.status, started);
+      const res = await check(response);
       if (!res.body || !res.headers.get('content-type')?.includes('text/event-stream'))
         throw new Error('The API did not return a tracking stream.');
       refreshDeadline(40000);

@@ -62,8 +62,17 @@ export const orderService = {
     }
     const existing = await orderRepository.findIdempotent(customerId, key);
     if (existing) return replay(existing, input);
-    if (!(await prisma.restaurant.findUnique({ where: { id: input.restaurantId }, select: { id: true } })))
+    const [customer, restaurant] = await Promise.all([
+      prisma.user.findUnique({ where: { id: customerId }, select: { demoSessionId: true } }),
+      prisma.restaurant.findUnique({
+        where: { id: input.restaurantId },
+        select: { user: { select: { demoSessionId: true } } }
+      })
+    ]);
+    if (!customer || !restaurant || customer.demoSessionId !== restaurant.user.demoSessionId)
       throw new AppError(404, 'RESTAURANT_NOT_FOUND', 'Restaurant not found.');
+    if (customer.demoSessionId && !input.items)
+      throw new AppError(400, 'MENU_ITEMS_REQUIRED', 'Select menu items to place a demo order.');
     const base = {
       customerId,
       restaurantId: input.restaurantId,
@@ -74,6 +83,21 @@ export const orderService = {
       paymentStatus: 'PENDING'
     };
     try {
+      if (customer.demoSessionId) {
+        return await prisma.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${customerId} FOR UPDATE`;
+          const prior = await tx.order.findMany({ where: { customerId }, include: { items: true } });
+          const original = prior.find((order) => order.idempotencyKey === key);
+          if (original) return replay(original, input);
+          const limit = customer.demoSessionId.startsWith('capacity:') ? 2 : 1;
+          if (prior.length >= limit)
+            throw new AppError(409, 'DEMO_ORDER_LIMIT', 'This demo session reached its order limit.');
+          const order = await tx.order.create({
+            data: { ...base, ...(await priceCart(tx, input.restaurantId, input.items)) }
+          });
+          return { order, replayed: false };
+        });
+      }
       const order = input.items
         ? await prisma.$transaction(async (tx) =>
             tx.order.create({ data: { ...base, ...(await priceCart(tx, input.restaurantId, input.items)) } })

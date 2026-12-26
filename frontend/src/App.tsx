@@ -12,9 +12,10 @@ import {
   X
 } from 'lucide-react';
 import { BrowserRouter, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { api, expiry, readStorage, saveStorage, type Session } from './api';
 import { Auth, Brand } from './features/Auth';
+import { Landing } from './features/Landing';
 const Customer = lazy(() => import('./features/Customer').then((module) => ({ default: module.Customer })));
 const RestaurantPage = lazy(() =>
   import('./features/Operations').then((module) => ({ default: module.RestaurantPage }))
@@ -22,14 +23,11 @@ const RestaurantPage = lazy(() =>
 const RiderPage = lazy(() =>
   import('./features/Operations').then((module) => ({ default: module.RiderPage }))
 );
-const Demo = import.meta.env.DEV
-  ? lazy(() => import('./features/Demo').then((module) => ({ default: module.Demo })))
-  : () => null;
+const Demo = lazy(() => import('./features/Demo').then((module) => ({ default: module.Demo })));
 import { Button } from './components/ui/primitives';
 import { ErrorNotice } from './components/common';
 const AdminPage = lazy(() => import('./features/Admin').then((module) => ({ default: module.AdminPage })));
 
-const demoEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO === 'true';
 const sessionKey = 'tomato.session';
 function loadSession() {
   const value = readStorage<Session>(sessionKey);
@@ -75,6 +73,12 @@ function Workspace() {
   const sessionEpoch = useRef(0);
   const navigate = useNavigate(),
     location = useLocation();
+  const demoCapability = useQuery({
+    queryKey: ['demo-availability'],
+    queryFn: ({ signal }) => api.demoAvailable(signal),
+    staleTime: 60000
+  });
+  const demoEnabled = demoCapability.data?.enabled === true;
   const inDemo = demoEnabled && location.pathname === '/demo';
   const links = session ? roleLinks(session.user.role) : [];
   function clearSession() {
@@ -168,6 +172,14 @@ function Workspace() {
     document.addEventListener('keydown', escape);
     return () => document.removeEventListener('keydown', escape);
   }, [drawer]);
+  if (location.pathname === '/demo' && demoCapability.isPending)
+    return (
+      <div className="public-message" role="status">
+        Checking demo availability…
+      </div>
+    );
+  if (!session && !inDemo && (location.pathname === '/' || location.pathname === '/demo'))
+    return <Landing demoEnabled={demoEnabled} />;
   if (!session && !inDemo)
     return (
       <>
@@ -244,7 +256,7 @@ function Workspace() {
             </>
           ) : (
             <NavLink className="rail-link" to="/">
-              <LogOut size={18} /> Back to sign in
+              <LogOut size={18} /> Back to home
             </NavLink>
           )}
         </div>

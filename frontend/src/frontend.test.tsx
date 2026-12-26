@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { Auth } from './features/Auth';
 import { api, ApiError } from './api';
 import { roleLinks } from './App';
 import { orderInput, submissionIntent } from './orderIntent';
 import { connectTracking, streamParser } from './tracking';
+import { Landing } from './features/Landing';
+import { FeatureCards } from './features/DemoFeatures';
+import { observeDemoRequests, recordDemoRequest } from './demoInspection';
 
 afterEach(() => {
   cleanup();
@@ -17,6 +21,73 @@ function enveloped(data: unknown, status = 200) {
   return Response.json({ success: true, data }, { status });
 }
 const user = { id: 'user', role: 'CUSTOMER', name: 'Taylor', email: 't@example.test' };
+
+describe('interactive assessment demo', () => {
+  it('shows each feature as a selectable control and retains the selected scenario', () => {
+    const select = vi.fn();
+    const page = render(<FeatureCards selected={null} select={select} />);
+    expect(screen.getAllByRole('button')).toHaveLength(12);
+    const capacity = screen.getByRole('button', { name: /^Rider capacity/ });
+    fireEvent.click(capacity);
+    expect(select).toHaveBeenCalledWith('capacity');
+    page.rerender(<FeatureCards selected="capacity" select={select} />);
+    expect(capacity.getAttribute('aria-pressed')).toBe('true');
+  });
+  it('offers the walkthrough only when the assessment server enables it', () => {
+    const page = render(
+      <MemoryRouter>
+        <Landing demoEnabled={false} />
+      </MemoryRouter>
+    );
+    expect(screen.queryByRole('link', { name: 'Launch Interactive Demo' })).toBeNull();
+    expect(screen.getByText('Verified local benchmark')).toBeTruthy();
+    page.rerender(
+      <MemoryRouter>
+        <Landing demoEnabled />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('link', { name: 'Launch Interactive Demo' }).getAttribute('href')).toBe('/demo');
+  });
+
+  it('only records allowlisted route templates, status and timings in the inspector', () => {
+    const log = vi.fn();
+    const stop = observeDemoRequests(log);
+    try {
+      recordDemoRequest('POST', '/auth/login', 200, performance.now());
+      recordDemoRequest(
+        'POST',
+        '/riders/opaque-rider/offers/opaque-offer/accept?token=private',
+        409,
+        performance.now(),
+        { error: { code: 'OFFER_EXPIRED', message: 'private response' }, headers: { cookie: 'private' } }
+      );
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(log).toHaveBeenCalledWith({
+        method: 'POST',
+        endpoint: '/api/riders/:id/offers/:offerId/accept',
+        status: 409,
+        durationMs: expect.any(Number),
+        data: { errorCode: 'OFFER_EXPIRED' }
+      });
+    } finally {
+      stop();
+    }
+    recordDemoRequest('GET', '/orders/opaque-order', 200, performance.now());
+    expect(log).toHaveBeenCalledTimes(1);
+  });
+
+  it('requests mock payment without sending an amount or signature', async () => {
+    const fetcher = vi.fn().mockResolvedValue(enveloped({ processed: true }));
+    vi.stubGlobal('fetch', fetcher);
+    expect(await api.payDemo('customer-token', 'order/id')).toEqual({ processed: true });
+    expect(fetcher.mock.calls[0][0]).toBe('/api/demo/orders/order%2Fid/payment');
+    expect(fetcher.mock.calls[0][1]).toMatchObject({
+      method: 'POST',
+      headers: { Authorization: 'Bearer customer-token' },
+      body: undefined
+    });
+  });
+});
 
 describe('authentication and role navigation', () => {
   it('renders the login response and passes the real session shape to the app', async () => {

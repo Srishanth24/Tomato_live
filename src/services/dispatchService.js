@@ -183,7 +183,7 @@ export const dispatchService = {
   async offerNext(orderId) {
     const orderSnapshot = await prisma.order.findUnique({
       where: { id: orderId },
-      include: { restaurant: true }
+      include: { restaurant: true, customer: { select: { demoSessionId: true } } }
     });
     if (!orderSnapshot || !due(orderSnapshot)) return null;
     const existing = await pendingForOrder(prisma, orderId);
@@ -198,7 +198,8 @@ export const dispatchService = {
       env.DISPATCH_RADIUS_KM
     );
     const { eligibleIds, availableIds } = await candidateCapacity(
-      nearby.map((candidate) => candidate.riderId)
+      nearby.map((candidate) => candidate.riderId),
+      orderSnapshot.customer.demoSessionId
     );
     const candidates = nearby.filter((candidate) => eligibleIds.has(candidate.riderId));
     for (const candidate of candidates) {

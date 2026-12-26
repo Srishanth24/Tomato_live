@@ -4,7 +4,7 @@
 
 Tomato Live handles menu ordering, signed mock payments, rider dispatch, live tracking and customer support. Customers check out at server-calculated prices, kitchens work from an owned queue, riders manage assigned deliveries, and operators handle dispatch escalations.
 
-**Public deployment is pending.** [GitHub Actions run #3](https://github.com/Srishanth24/Tomato_live/actions/runs/51844805801) passed for application commit `3eaf99d0d46f1d7983bd675bc74ae4e00c8780f7`. Later release changes have separate local evidence in the [release report](docs/FINAL_RELEASE.md).
+**Public deployment is pending.** [GitHub Actions run 51848218200](https://github.com/Srishanth24/Tomato_live/actions/runs/51848218200) passed for application commit `26283b53eb882fa004f8c874735569e9113c9e75`. The interactive demo changes have separate local verification.
 
 ## Start here for assessment
 
@@ -19,7 +19,7 @@ npm --prefix frontend exec -- playwright-core install chromium
 npm --prefix frontend run smoke
 ```
 
-The smoke runner provisions a disposable PostgreSQL database, Redis, API, worker and Nginx. It exercises the optional React frontend and the exact evaluator path with synthetic actors. It requires no project environment file or live LLM key. Set `PLAYWRIGHT_BROWSER` to use an existing Chromium executable. The actual offer-expiry check takes at least 30 seconds.
+The smoke runner creates a disposable PostgreSQL database and Redis, builds the production API, worker and web images, and exercises desktop and mobile through Nginx. It checks the original evaluator contract and the guided demo with synthetic actors. It needs no project environment file or live LLM key. Set `PLAYWRIGHT_BROWSER` to use an existing Chromium executable. The real offer-expiry check takes at least 30 seconds.
 
 ## Local setup
 
@@ -47,13 +47,7 @@ The [local environment template](.env.example) covers PostgreSQL, Redis, JWT exp
 | Restaurant / Rider | An operator can provision approved staff in Operations, or use the actor hook on an isolated assessment instance. |
 | Administrator | Run `npm run admin:create -- ops@example.test` with database operator access and provide a private password over stdin. The [demo guide](docs/DEMO_SCRIPT.md#operator-account) has secure command examples. |
 
-For Demo Lab, use a separate synthetic backend with `ASSESSMENT_MODE=true` and `ENABLE_EVAL_ACTORS=true`. Set `VITE_ENABLE_DEMO=true` for Vite development and open Demo Lab from sign-in. Provision actors, create an order, and record payment with the displayed loopback helper.
-
-```sh
-node scripts/demo-payment.js ORDER_ID TOTAL
-```
-
-Accept the paid order as the restaurant, mark it READY, then start rider pings and accept the offer. Watch the customer stream and complete pickup and delivery. See the [two-minute recording script](docs/DEMO_SCRIPT.md). Credentials stay in local environment files.
+For the browser demo, use a dedicated assessment database and Redis namespace with `ASSESSMENT_MODE=true`, `ENABLE_EVAL_ACTORS=true`, and `ENABLE_INTERACTIVE_DEMO=true`. Open the landing page and choose **Launch Interactive Demo**. The seven tabs share one active order. Replay checkout, record mock payment, send synthetic rider points and follow the real offer, tracking and support responses. Use the feature cards for independent expiry, capacity and rate-limit probes. [Setup and two-minute recording script](docs/DEMO_SCRIPT.md).
 
 ## Feature status
 
@@ -70,7 +64,7 @@ Accept the paid order as the restaurant, mark it READY, then start rider pings a
 | G2 | API-driven 100-rider load scenarios |
 | Mandatory API documentation | Swagger UI and validated OpenAPI 3.0 |
 | Assignment bonus | Redis-backed rate limiting |
-| Optional frontend | React workspaces and Demo Lab |
+| Optional frontend | React landing page, four role workspaces and the isolated interactive Demo Lab |
 
 ## Architecture and API
 
@@ -127,15 +121,15 @@ npm --prefix frontend run build
 npm run simulate:assessment
 ```
 
-The backend tests and simulator use disposable databases and Redis namespaces. The PostgreSQL maintenance user needs permission to create and drop those databases. The local evaluator delivered all 300 orders from 100 riders with capacity two, orders arriving over two minutes, and five-second rider pings. It recorded zero duplicate assignments or capacity violations. READY-to-assignment p50/p95/p99 was 777/1,172/1,229 ms. [Release report](docs/FINAL_RELEASE.md) · [Performance evidence](docs/PERFORMANCE_REPORT.md).
+The backend tests and simulator use disposable databases and Redis namespaces. The PostgreSQL maintenance user needs permission to create and drop those databases. The historical local release evaluator delivered all 300 orders from 100 riders with capacity two, orders arriving over two minutes, and five-second rider pings. It recorded zero duplicate assignments or capacity violations. READY-to-assignment p50/p95/p99 was 777/1,172/1,229 ms. [Release report](docs/FINAL_RELEASE.md) · [Performance evidence](docs/PERFORMANCE_REPORT.md).
 
 ## Screenshots
 
-Captured with synthetic actors in the local browser walkthrough. [Sign-in](docs/screenshots/sign-in.png) · [Live tracking](docs/screenshots/tracking.png) · [Delivered menu order](docs/screenshots/menu-order.png).
+Captured with synthetic actors on the local Nginx stack. [Landing](docs/screenshots/release-landing.png) · [Feature center](docs/screenshots/release-demo-overview.png) · [Desktop tracking](docs/screenshots/release-demo-tracking.png) · [Completed timeline](docs/screenshots/release-demo-delivered.png) · [Mobile walkthrough](docs/screenshots/release-demo-mobile.png) · [Offer expiry](docs/screenshots/release-demo-expiry.png) · [Engineering inspector](docs/screenshots/release-demo-inspector.png).
 
 ## Deployment and limitations
 
-Production Compose separates the API and worker, runs committed migrations before startup, and fronts both the React app and SSE with Nginx. Set private database, Redis, JWT and webhook credentials in an ignored `.env.production` based on [the production template](.env.production.example). Enable evaluator flags only on an isolated assessment instance.
+Production Compose separates the API and worker, runs committed migrations before startup, and fronts both the React app and SSE with Nginx. Set private database, Redis, JWT and webhook credentials in an ignored `.env.production` using [the production template](.env.production.example). The interactive demo is off by default. Enable it only on an isolated assessment instance.
 
 ```sh
 docker compose --env-file .env.production -f compose.production.yml config --quiet

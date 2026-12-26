@@ -1,9 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowDown,
-  ArrowRight,
   Clock3,
   LocateFixed,
   MapPin,
@@ -14,14 +13,12 @@ import {
   Send,
   X
 } from 'lucide-react';
-import { api, isTerminal, readStorage, saveStorage, type Answer, type Point, type Status } from '../api';
-import { orderInput, pointOf, submissionIntent } from '../orderIntent';
+import { api, isTerminal, type Answer, type Point, type Status } from '../api';
 import { connectTracking, eventPoint, type StreamState } from '../tracking';
 import {
   Badge,
   Empty,
   ErrorNotice,
-  Field,
   PageHead,
   SectionHead,
   amount,
@@ -32,109 +29,15 @@ import { Button, Card, Input } from '../components/ui/primitives';
 import { DeliveryMap } from '../components/DeliveryMap';
 import { Checkout } from './Checkout';
 
-export function OrderForm({
+export function Support({
   token,
-  scope,
-  restaurantId = '',
-  initialPoint,
-  onCreated
+  order,
+  onAnswer
 }: {
   token: string;
-  scope: string;
-  restaurantId?: string;
-  initialPoint?: Point;
-  onCreated: (id: string) => void;
+  order?: string;
+  onAnswer?: () => void;
 }) {
-  const [restaurant, setRestaurant] = useState(restaurantId),
-    [total, setTotal] = useState('');
-  const [lat, setLat] = useState(initialPoint ? String(initialPoint.latitude) : '');
-  const [lng, setLng] = useState(initialPoint ? String(initialPoint.longitude) : '');
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState<unknown>();
-  const [showMap, setShowMap] = useState(false);
-  const storageKey = 'tomato.intent.' + scope;
-  function pick(point: Point) {
-    setLat(String(point.latitude));
-    setLng(String(point.longitude));
-  }
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (busy) return;
-    setError(null);
-    setBusy(true);
-    try {
-      const body = orderInput(restaurant, total, lat, lng);
-      const intent = submissionIntent(body, readStorage(storageKey));
-      saveStorage(storageKey, intent);
-      const created = await api.create(token, body, intent.key);
-      saveStorage(storageKey, null);
-      setTotal('');
-      onCreated(created.id);
-    } catch (err) {
-      setError(err);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <form className="form-stack" onSubmit={submit}>
-      <div className="form-grid">
-        <Field label="Restaurant ID">
-          <Input
-            required
-            maxLength={100}
-            value={restaurant}
-            onChange={(e) => setRestaurant(e.target.value)}
-            placeholder="Enter a known restaurant ID"
-          />
-        </Field>
-        <Field label="Order total">
-          <Input
-            required
-            value={total}
-            onChange={(e) => setTotal(e.target.value)}
-            inputMode="decimal"
-            placeholder="0.00"
-          />
-        </Field>
-      </div>
-      <div className="subhead">
-        <strong>Delivery location</strong>
-        <Button type="button" variant="outline" onClick={() => setShowMap(!showMap)}>
-          <MapPin size={16} />
-          {showMap ? 'Hide map' : 'Choose on map'}
-        </Button>
-      </div>
-      {showMap && <DeliveryMap point={pointOf(lat, lng)} onPick={pick} />}
-      <div className="form-grid">
-        <Field label="Latitude">
-          <Input
-            required
-            inputMode="decimal"
-            value={lat}
-            onChange={(e) => setLat(e.target.value)}
-            placeholder="Latitude"
-          />
-        </Field>
-        <Field label="Longitude">
-          <Input
-            required
-            inputMode="decimal"
-            value={lng}
-            onChange={(e) => setLng(e.target.value)}
-            placeholder="Longitude"
-          />
-        </Field>
-      </div>
-      <ErrorNotice error={error} />
-      <Button disabled={busy} type="submit">
-        {busy ? 'Placing order…' : 'Place order'}
-        <ArrowRight size={17} />
-      </Button>
-    </form>
-  );
-}
-export function Support({ token, order }: { token: string; order?: string }) {
   const [text, setText] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();
@@ -146,7 +49,7 @@ export function Support({ token, order }: { token: string; order?: string }) {
     'Why is my order late?',
     'Has my payment succeeded?',
     'Has a rider been assigned?',
-    'When will my order arrive?',
+    'What is my ETA?',
     'Was my cancelled order refunded?'
   ];
   async function ask(question: string) {
@@ -161,8 +64,10 @@ export function Support({ token, order }: { token: string; order?: string }) {
     setThread((prev) => [...prev, { question: normalized }]);
     try {
       const response = await api.support(token, message, active.signal);
-      if (!active.signal.aborted)
+      if (!active.signal.aborted) {
         setThread((prev) => [...prev.slice(0, -1), { question: normalized, response }]);
+        onAnswer?.();
+      }
     } catch (err) {
       if (!active.signal.aborted) setError(err);
     } finally {
@@ -199,8 +104,8 @@ export function Support({ token, order }: { token: string; order?: string }) {
               <div className="answer">
                 <span>
                   {item.response.provider === 'llm_tools_grounded'
-                    ? 'Tomato Live support'
-                    : 'Tomato Live · Order data'}
+                    ? 'Provider-assisted · Verified order data'
+                    : 'Fallback · Verified order data'}
                 </span>
                 {item.response.answer}
               </div>
@@ -234,10 +139,12 @@ export function Support({ token, order }: { token: string; order?: string }) {
 export function Tracking({
   token,
   order,
+  onStream,
   supportLink = true
 }: {
   token: string;
   order: string;
+  onStream?: (event: { type: string; timestamp?: string }) => void;
   supportLink?: boolean;
 }) {
   const cache = useQueryClient();
@@ -268,6 +175,7 @@ export function Tracking({
       event: (event) => {
         if (event.order_id && event.order_id !== order) return;
         setError(null);
+        onStream?.({ type: event.type, timestamp: event.timestamp });
         if (event.type === 'heartbeat') {
           // The server heartbeats every 25 seconds. Expire location evidence after one minute.
           setLive((prev) =>
@@ -293,7 +201,7 @@ export function Tracking({
         }
       }
     });
-  }, [token, order, cache, ended]);
+  }, [token, order, cache, ended, onStream]);
   const rider = detail.data?.rider;
   const fallbackLocation =
     rider?.location && Date.now() - Date.parse(rider.location.timestamp) < 60000 ? rider.location : null;
@@ -358,6 +266,11 @@ export function Tracking({
               ? 'Rider position' + (live.seen ? ' · ' + date(live.seen) : '')
               : 'Waiting for a current rider location.'}
         </p>
+        {point && (
+          <output className="muted rider-coordinates" aria-label="Current rider coordinates">
+            {point.latitude.toFixed(5)}, {point.longitude.toFixed(5)}
+          </output>
+        )}
         {detail.data && (
           <div className="detail-grid">
             <div>
